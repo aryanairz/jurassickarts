@@ -1,0 +1,3 @@
+from pack import *
+K = sys.argv[1]; Q = int(sys.argv[2]) if len(sys.argv) > 2 else None; z = np.load(f'out/{K}/mesh.npz'); r = json.load(open(f'out/{K}/rig.json')); d = dict(skin=mesh(z['v'], z['n'], z['f'], z['uv'], z['si'], z['sw']), bones=r['bones'], parent=r['parent'], joint=yup(r['joint']).round(4).tolist(), eye=[yup(r['eye'][0]).round(4).tolist(), r['eye'][1]], horns=[[yup(p).round(4).tolist(), [round(x, 4) for x in q], b, k] for p, q, b, k in r['horns']], **({'grip': yup(r['grip']).round(4).tolist()} if 'grip' in r else {}))
+print(save(K, d), [tex(K + '-' + k, cv2.imread(f'out/{K}/{k}.png'), q, Q) for k, q in (('a', 88), ('n', 90), ('o', 84))])
