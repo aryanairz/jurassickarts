@@ -21,7 +21,7 @@ export function View({ stage, off, bar, className, children, label }: Pane & { c
 }
 /** Dark fade at the foot of a scene so text stays readable. */
 export const Fade = () => <div className="pointer-events-none absolute -inset-x-px inset-y-0 bg-[linear-gradient(to_top,rgb(12_16_8/.90),rgb(12_16_8/.62)_44%,rgb(12_16_8/.30)_66%,transparent_84%)] sm:bg-[linear-gradient(to_top,rgb(12_16_8/.88),rgb(12_16_8/.46)_32%,transparent_62%)]" />
-export const H2 = ({ lines, className }: { lines: string[]; className?: string }) => <Drift lines={lines} className={cx('text-[clamp(48px,7vw,116px)]', className)} />
+export const H2 = ({ lines, className, as }: { lines: string[]; className?: string; as?: 'h1' | 'h2' }) => <Drift as={as} lines={lines} className={cx('text-[clamp(48px,7vw,116px)]', className)} />
 /** Page opener: the title over the live scene. `split` puts the children beside the title on a phone held sideways. */
 export function Hero({ lines, text, children, split, ...pane }: Pane & { lines: string[]; text?: ReactNode; children?: ReactNode; split?: boolean }) {
   return (

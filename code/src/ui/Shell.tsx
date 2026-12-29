@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import anime from 'animejs'
 import { AnimatePresence, motion } from 'motion/react'
-import { visit, type Page } from '../lib/router'
+import { isText, visit, type Page } from '../lib/router'
 import { calm, world } from '../world/store'
 import { EMAIL, LINK, PHONE, PLACES, TEL } from '../data'
 import { pic } from '../lib/file'
@@ -51,7 +51,7 @@ export function Header({ page }: { page: Page }) {
   const hide = page === 'home' && world.stage === 0 && (!world.flat || tall) && !solid
   return (
     <>
-      <Loading />
+      {!isText(page) && <Loading />}
       <header className={cx('pointer-events-none fixed inset-x-0 top-0 z-40 transition-colors duration-200', solid && 'bg-ground')}>
         <div className="wide flex h-[72px] items-center justify-between gap-4 low:h-14">
           <a href="#home" onClick={() => page === 'home' && visit('home')} aria-label="Jurassic Karts, home" className="pointer-events-auto">{([[48, 'max-sm:hidden', 'h-[23px]'], [42, 'sm:hidden', 'h-[17px] max-[369px]:hidden']] as const).map(([size, on, mark]) => <span key={size} className={cx('block', on)}><Logo size={size} className={cx('transition-opacity duration-300', mark, hide && 'opacity-0')} /></span>)}</a>
@@ -94,7 +94,7 @@ export function Footer({ page }: { page: Page }) {
           <ul className={cx('grid content-start gap-2 max-sm:grid-cols-2 pointer-coarse:gap-y-0', page === 'visit' && 'gap-x-10 sm:grid-cols-2')}>{NAV.map(([l, id]) => <li key={id}><a className={TAP} href={'#' + id}>{l}</a></li>)}<li><a className={TAP} href={LINK.book} target="_blank" rel="noopener">Book now</a></li><li><a className={TAP} href={LINK.waiver}>Waiver</a></li><li><a className={TAP} href={LINK.loyalty}>Loyalty rewards</a></li></ul>
         </div>
         <Load3D />
-        <p className="mt-14 text-[14px] text-paper/70">Concept site, not affiliated with Jurassic Karts.</p>
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-[14px] text-paper/70 pointer-coarse:gap-y-0"><p>Concept site, not affiliated with Jurassic Karts.</p><p className="flex gap-6"><a className={TAP} href="#privacy">Privacy</a><a className={TAP} href="#terms">Terms of service</a></p></div>
       </div>
     </footer>
   )
