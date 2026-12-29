@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { LINK } from '../data'
+import type { Fact } from '../data'
 import { world } from '../world/store'
 import { cx, Drift, Leaves } from '../ui/kit'
 type Off = [number, number, number]
@@ -33,7 +33,15 @@ export function Hero({ lines, text, children, split, ...pane }: Pane & { lines: 
 }
 /** The solid part of a page, under its scene. Plants grow over the edge between them. */
 export const Solid = ({ children }: { children: ReactNode }) => <section data-solid className="solid relative z-10"><Leaves color="var(--ground)" /><div className="wide relative pb-[clamp(36px,3.5vw,56px)] pt-[clamp(56px,7vw,112px)]">{children}</div></section>
-type Row = [string, ReactNode]
-export const WAIVER: Row = ['Waiver', <>Every racer signs one online. A parent or guardian signs for anyone under 18. <a className="link whitespace-nowrap font-[700]" href={LINK.waiver}>Sign the waiver</a></>]
-/** A heading and a short table of plain facts. */
-export const Facts = ({ lines, rows }: { lines: string[]; rows: Row[] }) => <Solid><div className="grid gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16"><H2 lines={lines} /><dl className="border-b">{rows.map(([a, b]) => <div key={a} className="grid gap-x-6 gap-y-1 border-t py-5 sm:grid-cols-[110px_1fr]"><dt className="text-[19px] font-[700]">{a}</dt><dd className="text-[18px]">{b}</dd></div>)}</dl></div></Solid>
+/** Blocks of facts, one short line each, with prices lined up on the right. */
+export const Blocks = ({ list }: { list: Fact[] }) => (
+  <ul className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">{list.map(r => (
+    <li key={r.name} className="border-t pb-8 pt-5 text-[19px] leading-[1.45]">
+      <h3 className="text-[24px]">{r.name}</h3>{r.text && <p className="mt-1 text-paper/75">{r.text}</p>}
+      {r.lines && <ul className="mt-2.5 grid gap-1.5">{r.lines.map(l => <li key={l}>{l}</li>)}</ul>}
+      {r.prices && <dl className="mt-2.5 grid content-start gap-1.5">{r.prices.map(([a, b]) => <div key={a} className="flex justify-between gap-6"><dt>{a}</dt><dd className="font-[700] tabular-nums">{b}</dd></div>)}</dl>}
+      {r.link && <a className="link mt-2.5 inline-block font-[700] pointer-coarse:py-2" href={r.link[1]}>{r.link[0]}</a>}
+    </li>))}</ul>
+)
+/** A heading and blocks of facts under it. */
+export const Facts = ({ title, list, children }: { title: string; list: Fact[]; children?: ReactNode }) => <Solid><H2 lines={[title]} className="!text-[clamp(48px,6vw,96px)]" /><div className="mt-8"><Blocks list={list} /></div>{children}</Solid>

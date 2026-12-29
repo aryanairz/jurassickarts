@@ -3,29 +3,32 @@ export const PHONE = '(956) 655-9178', TEL = 'tel:+19566559178', EMAIL = 'lasert
 export const LINK = { book: 'https://bookeo.com/jurassickarts', waiver: 'https://form.jotform.com/251255868478169', loyalty: 'https://app.squareup.com/loyalty/NQ3FB4VDT1MBF', site: 'https://jurassickarts.com', insta: 'https://www.instagram.com/national_laser_tag_and_games/' }
 /** Read off the price board at La Plaza Mall, October 2026. */
 export const PRICES = [{ min: 5, usd: 15 }, { min: 10, usd: 20 }, { min: 15, usd: 25 }] as const
-/** What to know before a race: one plain fact per line. */
-export const INFO: [string, string][] = [
-  ['Arrival', 'Get to the track 15 minutes before your race.'],
-  ['Karts', 'Toddler, kid and adult sizes. Kid and adult karts are the same price. Ask at the track about toddler karts.'],
-  ['Upgrades', 'In Mercedes, add the T. Rex kart or a cool helmet for $5 each.'],
-  ['All-day pass', 'In Mercedes: $35 Monday to Thursday, $45 Friday to Sunday.'],
-  ['Rules', 'Wear a helmet. No bumping. The karts have no brake, so turn the steering wheel to stop.'],
+/** One block of facts: a name, then short lines, then prices. */
+export type Fact = { name: string; text?: string; lines?: string[]; prices?: [string, string][]; link?: [string, string] }
+const WAIVER: Fact = { name: 'Waiver', lines: ['Every racer signs one online', 'Under 18: a parent or guardian signs'], link: ['Sign the waiver', LINK.waiver] }
+/** What to know before a race. */
+export const INFO: Fact[] = [
+  { name: 'Arrival', lines: ['Come 15 minutes before your race'] },
+  WAIVER,
+  { name: 'Rules', lines: ['Wear a helmet', 'No bumping', 'No brake: turn the wheel to stop'] },
+  { name: 'Kart sizes', lines: ['Toddler, kid and adult', 'Kid and adult cost the same', 'Toddler: ask at the track'] },
+  { name: 'Upgrades', text: 'In Mercedes', prices: [['T. Rex kart', '+$5'], ['Cool helmet', '+$5']] },
+  { name: 'All-day pass', text: 'In Mercedes', prices: [['Monday to Thursday', '$35'], ['Friday to Sunday', '$45']] },
 ]
 /** Party packages, as listed on the track's own booking page, December 2026. */
-export const PARTY: [string, string][] = [
-  ['Price', '$40 per player, with at least 10 players. Guests who do not play are $10 each. An 18% gratuity is added.'],
-  ['Time', '2 hours of reserved seating. An extra hour is $100.'],
-  ['McAllen', '3 races of 5 minutes and a $10 arcade card for each player.'],
-  ['Mercedes', '15 minutes of drift karting for each player, and 2 hours of playground, PC gaming and arcade.'],
-  ['Food', 'Not included, but you can add it. In Mercedes you can bring your own for a $50 charge.'],
-  ['Games', 'Laser tag, virtual reality, arcade, shooting gallery, bungee trampoline and flash pads. Options depend on the location.'],
+export const PARTY: Fact[] = [
+  { name: 'Price', text: '10 players or more', prices: [['Each player', '$40'], ['Guests not playing', '$10'], ['Gratuity', '18%']] },
+  { name: 'McAllen', text: 'Each player gets', lines: ['3 races, 5 minutes each', '$10 arcade card'] },
+  { name: 'Mercedes', text: 'Each player gets', lines: ['15 minutes of drift karting', '2 hours of playground, PC gaming and arcade'] },
+  { name: 'Time', lines: ['2 hours of reserved seating'], prices: [['Extra hour', '$100']] },
+  { name: 'Food', lines: ['Not included, but you can add it'], prices: [['Bring your own (Mercedes)', '$50']] },
+  WAIVER,
 ]
 /** The scenes at the top of the Games page, in order: the name, and which moment of the 3D world shows it. */
 export const ACTS: [string, number][] = [['Bungee trampoline', 9], ['Laser tag', 11], ['Virtual reality', 12], ['Arcade and claw machines', 13], ['Shooting gallery', 14], ['Flash pads', 15], ['Adventure Zone playground', 10]]
-type Game = { name: string; text?: string; prices?: [string, string][] }
-const KARTS: Game = { name: 'Drift karts', prices: PRICES.map(p => [`${p.min} minutes`, `$${p.usd}`]) }
+const KARTS: Fact = { name: 'Drift karts', prices: PRICES.map(p => [`${p.min} minutes`, `$${p.usd}`]) }
 /** What each location has, in the same order as PLACES. From the posters on the business's own site, December 2026. */
-export const GAMES: { short: string; list: Game[] }[] = [
+export const GAMES: { short: string; list: Fact[] }[] = [
   { short: 'Karts, bungee trampoline, virtual reality, arcade and claw machines.', list: [
     { name: 'Bungee trampoline', prices: [['3 minutes', '$15'], ['5 minutes', '$18'], ['7 minutes', '$23']] },
     { name: 'Hero Zone VR', text: 'Virtual reality games.', prices: [['1 game', '$20']] },

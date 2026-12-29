@@ -4,7 +4,7 @@ import { Pinned } from './Pinned'
 /** The karts, one at a time. Each drives up, turns so you can see all of it, and drives off when you scroll on. */
 export default function Rides() {
   return (
-    <Pinned at={[6, 7, 8]} legs={[1.2, 1.2]} title="Rides: the T. Rex, Velociraptor and Triceratops karts" shadeAll stops={RIDES.map(r => <>
+    <Pinned at={[6, 7, 8]} legs={[1.2, 1.2]} title="Karts: the T. Rex, Velociraptor and Triceratops karts" shadeAll stops={RIDES.map(r => <>
       <Drift lines={[r.name]} className="short-sm cast text-[clamp(52px,min(8.2vw,18svh),140px)] !leading-[.96]" />
       <p className="shade mt-4 max-w-[36ch] text-[clamp(18px,1.4vw,21px)] font-[500] leading-[1.5] low:mt-2">{r.text}</p>
       <p className="shade mt-3 text-[clamp(20px,1.7vw,26px)] font-[700] low:mt-1">Max weight: {r.max} lb{r.extra && <span className="block">{r.extra}</span>}</p>

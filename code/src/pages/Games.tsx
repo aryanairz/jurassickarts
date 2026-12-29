@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ACTS, GAMES, PHONE, PLACES, TEL } from '../data'
 import { calm, world } from '../world/store'
-import { H2, Hero, Solid } from './parts'
+import { Blocks, H2, Hero, Solid } from './parts'
 const id = (city: string) => 'games-' + city.toLowerCase()
 const jump = (city: string) => document.getElementById(id(city))?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior })
 /** Every game gets five seconds at the top of the page, over and over. Below it: what each location has, with prices. */
@@ -22,11 +22,7 @@ export default function Games() {
         <div className="grid gap-y-20 max-sm:gap-y-14">{PLACES.map((p, i) => (
           <section key={p.city} id={id(p.city)} aria-label={p.city}>
             <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5"><div><H2 lines={[p.city]} className="!text-[clamp(48px,6vw,96px)]" /><p className="mt-3 text-[20px] font-[700]">{p.name}</p></div><a className="btn alt" href={p.map}>Directions</a></div>
-            <ul className="mt-8 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">{GAMES[i].list.map(r => (
-              <li key={r.name} className="border-t py-5">
-                <h3 className="text-[21px]">{r.name}</h3>{r.text && <p className="mt-1 text-paper/85">{r.text}</p>}
-                {r.prices && <dl className="mt-2.5 grid content-start gap-1 text-[18px]">{r.prices.map(([a, b]) => <div key={a} className="flex justify-between gap-6"><dt>{a}</dt><dd className="font-[700] tabular-nums">{b}</dd></div>)}</dl>}
-              </li>))}</ul>
+            <div className="mt-8"><Blocks list={GAMES[i].list} /></div>
           </section>))}</div>
         <p className="mt-12 max-w-[60ch] border-t pt-6 text-[18px]">Laser tag, the shooting gallery and flash pads depend on the location. Call <a className="link whitespace-nowrap font-[700]" href={TEL}>{PHONE}</a> to check.</p>
       </Solid>
