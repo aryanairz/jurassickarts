@@ -14,6 +14,8 @@ export type Place = { city: string; name: string; address: string[]; map: string
 export type TextPage = { title: string; link?: string; blocks: Block[] }
 export type Content = {
   site: { phone: string; email: string; book: string; bookLabel: string; waiver: string; loyalty: string; socials: Link[]; footer: Link[]; smallPrint?: string }
+  /** A small notice over the site. Contents saved before it existed do not have it. */
+  popup?: { show?: boolean; title?: string; text?: string; button?: Link }
   menu: Record<'race' | 'parties' | 'rides' | 'games' | 'visit', string>
   prices: Price[]
   home: { tagline: string; intro?: string; button?: Link; pricesTitle: string; pricesText?: string; placesTitle: string; lastTitle: string; lastText?: string; lastButtons: Link[]; extra: Block[] }

@@ -4,6 +4,7 @@ import { isText, usePage } from './lib/router'
 import './world/start'
 import { world } from './world/store'
 import { paintVars } from './ui/kit'
+import { Popup } from './ui/Popup'
 import { Footer, Header } from './ui/Shell'
 import Home from './pages/Home'
 import Race from './pages/Race'
@@ -23,6 +24,7 @@ export default function App() {
     <div style={paintVars}>
       {seen && run > 0 && <Suspense fallback={null}><World key={run} /></Suspense>}
       <Header page={page} />
+      <Popup page={page} />
       <main key={page} className="relative z-10">{View ? <View /> : <Text id={page} />}</main>
       <Footer page={page} />
     </div>

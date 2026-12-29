@@ -36,9 +36,21 @@
       {
         "label": "Loyalty rewards",
         "to": "loyalty"
+      },
+      {
+        "label": "Jobs",
+        "to": "https://form.jotform.com/252227900403144"
       }
     ],
     "smallPrint": "Concept site, not affiliated with Jurassic Karts."
+  },
+  "popup": {
+    "show": true,
+    "title": "We're hiring",
+    "button": {
+      "label": "Apply",
+      "to": "https://form.jotform.com/252227900403144"
+    }
   },
   "menu": {
     "race": "Racing",
