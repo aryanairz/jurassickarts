@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { Race, LAST } from './world/race'
+import { CLOSE, FAR, GRID, LAST, Race, SHOW } from './world/race'
 import { U } from './world/env'
 import { Title } from './world/title'
 import { calm, world } from './world/store'
 import * as THREE from 'three'
-const LABEL = ['A kart racing towards you with a T. rex right behind it', 'A kart sliding sideways through a hairpin', 'Looking up from the road between the legs of the T. rex', 'A second kart racing next to three raptors', 'Three long-necked dinosaurs in a misty valley', 'Two karts under the finish sign with the T. rex standing behind', 'Karts lined up under five start lights, with the T. rex waiting behind them']
+const LABEL = ['A kart racing towards you with a T. rex right behind it', 'The T. rex leaning over the kart it is chasing', 'Three long-necked dinosaurs in a misty valley', 'Two karts under the finish sign with the T. rex standing behind', 'Karts lined up at the start line, with the T. rex waiting behind them', 'A kart sliding sideways through a hairpin', 'The T. rex kart, with the T. rex standing behind it', 'The Velociraptor kart, with three raptors around it', 'The Triceratops kart, shaped like a Triceratops']
 // How far to slide the picture so the words have room: [desktop x, desktop y, phone y]
-const SHIFT = [[0.098, 0.035, -0.16], [0.13, 0.03, -0.17], [0.12, 0, -0.16], [0.2, -0.03, -0.15], [0.17, -0.07, -0.27], [0.16, 0.06, -0.12], [-0.17, 0.06, -0.20]]
+const SHIFT = [[0.098, 0.035, -0.16], [0.08, 0.0, -0.16], [0.17, -0.07, -0.27], [0.16, 0.06, -0.12], [-0.17, 0.06, -0.20], [0.13, 0.03, -0.17], [0.17, 0.0, -0.17], [0.17, 0.0, -0.20], [0.17, 0.0, -0.20]]
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 /** The one 3D canvas behind every page. Pages only say where in the race we are; this draws it and lets you look around. */
 export default function World() {
@@ -18,24 +18,24 @@ export default function World() {
     let dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.25 : 1.5), W = 1, H = 1, dead = false, raf = 0
     const size = () => { W = el.clientWidth; H = el.clientHeight; if (W && H) eng.size(W, H, dpr) }; size(); let redraw = () => {}; const ro = new ResizeObserver(() => { size(); redraw() }); ro.observe(el)
     const look = { az: 0, el: 0, va: 0, ve: 0 }; let down = false, lx = 0, ly = 0, touch = false
-    let fdt = 1, snap = true, now0 = 0, cut = 0, veil = 0, seen = false, title: Title | null = null, tk = '', tin = 0, asked = false, dark = false, lift = -0.16; const hv = new THREE.Vector3(); let t = 0, last = performance.now(), since = -1, still = 0, vel = 0, pp = world.p, slow = 0, n = 0, creep = 0
-    const shift = (p: number) => { const q = world.off; if (!q && world.words && p < 0.5 && eng.cam.aspect <= 1.05) return [0, mix(lift, SHIFT[1][2], p * 2)]; if (q) return W >= 1024 && eng.cam.aspect > 1.05 ? [q[0], q[1]] : [0, eng.cam.aspect > 1.05 ? 0 : q[2]]; const i = Math.min(LAST - 1, Math.floor(p)), f = p - i, e = f * f * (3 - 2 * f), a = SHIFT[i], b = SHIFT[i + 1], wide = eng.cam.aspect > 1.05; return wide ? [mix(a[0], b[0], e), mix(a[1], b[1], e)] : [0, mix(a[2], b[2], e)] }
+    let fdt = 1, snap = true, back = 0, spin = 0, seen = false, title: Title | null = null, tk = '', tin = 0, asked = false, lift = -0.16; const hv = new THREE.Vector3(); let t = 0, last = performance.now(), since = -1, still = 0, vel = 0, pp = world.p, slow = 0, n = 0, probe = 0, gap = 1, capped = false, creep = 0
+    const shift = (p: number) => { const q = world.off; if (!q && world.words && p < CLOSE && eng.cam.aspect <= 1.05) return [0, mix(lift, SHIFT[1][2], p * p * (3 - 2 * p))]; if (q) return W >= 1024 && eng.cam.aspect > 1.05 ? [q[0], q[1]] : [0, eng.cam.aspect > 1.05 ? 0 : q[2]]; const i = Math.floor(p), f = p - i, e = f * f * (3 - 2 * f), a = SHIFT[i], b = SHIFT[Math.min(LAST, i + 1)], wide = eng.cam.aspect > 1.05; return wide ? [mix(a[0], b[0], e), mix(a[1], b[1], e)] : [0, mix(a[2], b[2], e)] }
     // the name stands behind the T. rex on the first screen and is pushed apart as the race starts
     const white = new THREE.Color(3.0, 2.95, 2.75), smooth = (x: number, a: number, b: number) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q) }
     const words = (p: number) => {
-      const k = world.words ? 1 - smooth(p, 0.05, 0.36) : 0; if (k <= 0) { eng.words({ tex: null, k: 0 }); if (!world.words) tin = 0; return }
+      const k = world.words && p < 0.5 ? 1 : 0; if (k <= 0) { eng.words({ tex: null, k: 0 }); if (!world.words) tin = 0; return }
       title ??= new Title(); const key = [W, H, dpr, world.top].join(); if (key !== tk) { tk = key; title.draw(W, H, Math.min(dpr, 1.5), world.top) } const s = title.spot; if (since > 0.35 || calm) tin += (1 - tin) * (calm ? 1 : 1 - Math.exp(-fdt * 4.2))
-      const far = 6.2, near = 7.8, part = s.wide ? (1 - tin) * 0.9 + 0.55 * smooth(p, 0, 0.36) : 0; eng.words({ tex: title.tex, k: k * (s.wide ? 1 : tin), x: (Math.sin(look.az) * far) / ((near + far) * Math.tan((eng.cam.fov * Math.PI) / 360) * 2 * eng.cam.aspect), y: s.wide ? 0 : (1 - tin) * -0.05 + p * 0.3, s: 1 + p * 0.5, part, cx: s.cx, hw: s.hw, low: s.bottom, mid: 13, edge: 4, color: white })
+      const far = 6.2, near = 7.8, part = s.wide ? (1 - tin) * 0.9 + 1.1 * smooth(p, 0, 0.24) : 0; eng.words({ tex: title.tex, k: k * (s.wide ? 1 : tin), x: (Math.sin(look.az) * far) / ((near + far) * Math.tan((eng.cam.fov * Math.PI) / 360) * 2 * eng.cam.aspect), y: s.wide ? 0 : (1 - tin) * -0.05 + p * (1 - (W > H ? 56 : 72) / H), s: 1 + (s.wide ? p * 0.5 : 0), part, cx: s.cx, hw: s.hw, low: s.bottom, mid: 13, edge: 4, color: white })
     }
-    let sx = 0, sy = 0, rest = false; const frame = (p: number, smear: number, fade = 0, k = 1) => { const q = shift(p); if (Number.isNaN(sx)) { sx = q[0]; sy = q[1] } sx += (q[0] - sx) * k; sy += (q[1] - sy) * k; race.pose({ p, t, creep, az: look.az, el: look.el, aspect: W / H, shiftX: sx, shiftY: sy, vel, bar: world.bar, dt: fdt, snap: calm || snap, racers: world.racers, lamps: world.lamps, sign: world.sign, size: world.size, go: world.go ? (now0 - world.go) / 1000 : -1 }); world.kart = race.s1; world.rex = race.sr; words(p); if (world.words && p < 0.02 && title && !title.spot.wide && Math.abs(look.az) + Math.abs(look.el) < 0.01) { // on tall screens, keep the crown of his head just under the first word
-        race.rex.bone.head.getWorldPosition(hv); hv.y += 0.62; hv.applyMatrix4(eng.cam.matrixWorldInverse); lift = Math.max(-0.32, Math.min(0.12, title.spot.bottom - 0.022 - (0.5 - hv.y / -hv.z / Math.tan((eng.cam.fov * Math.PI) / 360) / 2))) } race.draw({ smear, fade, rest, dark }) }
+    let sx = 0, sy = 0, rest = false; const frame = (p: number, smear: number, k = 1) => { const q = shift(p); if (Number.isNaN(sx)) { sx = q[0]; sy = q[1] } sx += (q[0] - sx) * k; sy += (q[1] - sy) * k; race.pose({ p, t, creep, az: look.az, el: look.el, aspect: W / H, shiftX: sx, shiftY: sy, vel, bar: world.bar, dt: fdt, snap: calm || snap, racers: world.racers, lamps: world.lamps, sign: world.sign, spin, back: 0.22 * back }); world.at = p; words(world.words && p === world.p ? world.tp : p); if (world.words && p < 0.02 && title && !title.spot.wide && Math.abs(look.az) + Math.abs(look.el) < 0.01) { // on tall screens, keep the crown of his head just under the first word
+        race.rex.bone.head.getWorldPosition(hv); hv.y += 0.62; hv.applyMatrix4(eng.cam.matrixWorldInverse); lift = Math.max(-0.32, Math.min(0.12, title.spot.bottom - 0.022 - (0.5 - hv.y / -hv.z / Math.tan((eng.cam.fov * Math.PI) / 360) / 2))) } race.draw({ smear, rest }) }
     ;(async () => {
       try {
         await Promise.all([document.fonts.load('900 100px "Anybody Variable"').catch(() => {}), race.load((d, a) => { world.pct = Math.round((d / a) * 70); world.emit() })]); const nap = () => new Promise(r => setTimeout(r, 0)); let k = 0
         for (const _ of race.build()) { if (dead) return; world.pct = 70 + Math.min(16, ++k * 2); world.emit(); await nap() }
         size(); await eng.r.compileAsync(eng.scene, eng.cam).catch(() => {})
         // look at every moment once while the loading screen is up, so nothing stutters later
-        for (let i = 0; i <= LAST; i++) { if (dead) return; frame(i, 0); world.pct = 87 + i * 2; world.emit(); await nap() }
+        for (let i = 0; i <= LAST; i++) { if (dead) return; frame(i, 0); world.pct = 87 + Math.round(i * 1.5); world.emit(); await nap() }
         if (dead) return; world.pct = 100; world.ready = true; world.p = pp = world.tp; since = 0; last = performance.now(); world.emit(); redraw = () => { if (!dead && world.show) frame(world.p, 0) }; raf = requestAnimationFrame(loop)
       } catch (e) { console.error(e); world.failed = world.ready = true; world.emit() }
     })()
@@ -47,21 +47,20 @@ export default function World() {
     addEventListener('pointerdown', pd); addEventListener('pointermove', pm); addEventListener('pointerup', pu); addEventListener('pointercancel', pu); addEventListener('keydown', kd)
     function loop(now: number) {
       raf = requestAnimationFrame(loop); const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; if (document.hidden || !world.show || !W || (window as any).__karts?.hold) { seen = false; return }
-      fdt = dt; now0 = now; if (!asked && (world.tp > 5.4 || (!weak && t > 9))) { asked = true; void race.field() } snap = !seen; if (!seen) { seen = true; world.cut = false; cut = 0; veil = 0; world.p = pp = world.tp; look.az = look.el = 0 }
+      fdt = dt; if (!asked && (world.tp === GRID || (!weak && t > 9))) { asked = true; void race.field() } snap = !seen; if (!seen) { seen = true; world.cut = false; back = 0; world.p = pp = world.tp; look.az = look.el = 0 }
       // Frame governor: if frames stay slow, lower the resolution in steps, then drop the road mirror and multisampling. It never steps back up.
-      slow += dt; if (++n === 45) { const avg = slow / n; slow = n = 0; if (avg > 0.027) { if (dpr > 1) { dpr = Math.max(1, dpr - 0.25); size() } else if (eng.dry()) size(); else if (eng.samples) { eng.drop(); size() } else if (dpr > 0.7) { dpr = Math.max(0.7, dpr - 0.15); size() } } }
+      // Before the first step it skips drawing for a few frames: if they are just as far apart, the browser itself is holding the rate down (battery saver does this) and lower quality would not help.
+      if (probe > 0) { gap = Math.min(gap, dt); if (--probe) return; capped = gap > 0.027; slow = n = 0 }
+      slow += dt; if (++n === 45) { const avg = slow / n; slow = n = 0; if (avg > 0.027 && !capped) { if (gap === 1) { probe = 7; return } if (dpr > 1) { dpr = Math.max(1, dpr - 0.25); size() } else if (eng.dry()) size(); else if (eng.samples) { eng.drop(); size() } else if (dpr > 0.7) { dpr = Math.max(0.7, dpr - 0.15); size() } } }
       if (!calm) t += dt; if (since >= 0) since += dt; U.uT.value = t
-      // long jumps go through a cloud of dust: out, across, and in again just short of the new place
-      if (world.cut) { world.cut = false; if (!calm && Math.abs(world.tp - world.p) > 0.7) cut = 1; else if (calm) snap = true }
-      if (cut === 1) { dark = false; veil = Math.min(1, veil + dt / 0.2); if (veil >= 1) { const side = Math.sign(world.tp - world.p) || 1; world.p = pp = Math.max(0, Math.min(LAST, world.tp - side * 0.45)); snap = true; look.az = look.el = look.va = look.ve = 0; cut = 2; sx = NaN } } else if (cut === 2) { veil = Math.max(0, veil - dt / 0.6); if (!veil) { cut = 0; dark = false } }
-      // once the lights go green the karts leave, the T. rex follows, and the page gets its turn back
-      if (world.go) { const T = (now - world.go) / 1000; dark = T > 0; if (T > 2.3) veil = Math.min(1, (T - 2.3) / 0.16); if (T > 2.62 || calm) { world.go = 0; const f = world.done; world.done = null; world.tp = 0; world.p = pp = calm ? 0 : 0.4; veil = calm ? 0 : 1; cut = calm ? 0 : 2; snap = true; sx = NaN; f?.() } }
-      const d = world.tp - world.p; world.p += d * (calm ? 1 : 1 - Math.exp(-dt * 4.6)); if (Math.abs(world.tp - world.p) < 0.0004) world.p = world.tp
+      // another page is another place: go straight there, and let the camera roll the last metre
+      if (world.cut) { world.cut = false; if (Math.abs(world.tp - world.p) > 0.7) { world.p = pp = world.tp; vel = 0; sx = NaN; snap = true; spin = 0; back = calm ? 0 : 1; look.az = look.el = look.va = look.ve = 0 } }
+      back = back < 0.002 ? 0 : back * Math.exp(-dt * 3.2); const to = world.tp - world.p, top = 0.8 * Math.max(1, Math.abs(to)) * dt; world.p += calm ? to : Math.max(-top, Math.min(top, to * (1 - Math.exp(-dt * 4.2)))); // never faster than a glide if (Math.abs(world.tp - world.p) < 0.0004) world.p = world.tp
       const v = Math.abs(world.p - pp) / Math.max(dt, 0.001); pp = world.p; vel += (Math.min(1, v * 1.1) - vel) * 0.16; still = v < 0.02 ? still + dt : 0
       // The race slows to a crawl when nothing moves it: full speed on arrival, nearly frozen a moment later.
       creep = calm ? 0 : -9.5 * Math.exp(-Math.max(0, since) * 1.35) * (since < 7 ? 1 : 0) + 0.75 * (1 - Math.exp(-t * 0.05)) * 0 + 0.55 * (1 - Math.exp(-still * 0.16))
-      look.az += look.va; look.el += look.ve; look.va *= 0.88; look.ve *= 0.88; const far = Math.round(world.p) === 4, line = world.p > 5.4, lim = far ? 0.2 : line ? 0.32 : 0.6; look.az = Math.max(-lim, Math.min(lim, look.az)); look.el = Math.max(far ? -0.05 : line ? -0.1 : -0.14, Math.min(far ? 0.07 : line ? 0.12 : 0.34, look.el)); if (v > 0.05) { look.az *= 0.92; look.el *= 0.92 }
-      rest = !world.go && still > 0.6 && !down && Math.abs(look.va) + Math.abs(look.ve) < 0.0004; frame(world.p, calm ? 0 : Math.max(0, vel - 0.12) * 0.9, veil * veil * (3 - 2 * veil), calm ? 1 : 1 - Math.exp(-dt * 6))
+      look.az += look.va; look.el += look.ve; look.va *= 0.88; look.ve *= 0.88; const show = world.p > SHOW - 0.5, near = Math.abs(world.p - Math.round(world.p)); if (show) { if (near > 0.3) spin = 0; else if (!calm || down) spin += look.va * 2.2 + (down || calm ? 0 : dt * 0.42 * (1 - near / 0.3)); look.az = 0 } const far = Math.round(world.p) === FAR, line = Math.round(world.p) === GRID, lim = far ? 0.2 : line ? 0.32 : 0.6; look.az = Math.max(-lim, Math.min(lim, look.az)); look.el = Math.max(far ? -0.05 : line ? -0.1 : -0.14, Math.min(far ? 0.07 : line ? 0.12 : 0.34, look.el)); if (v > 0.05) { look.az *= 0.92; look.el *= 0.92 }
+      rest = !show && !back && still > 0.6 && !down && Math.abs(look.va) + Math.abs(look.ve) < 0.0004; frame(world.p, calm ? 0 : Math.max(0, vel - 0.5) * 0.2, calm ? 1 : 1 - Math.exp(-dt * 6))
     }
     const lost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(raf); world.failed = true; world.emit() }; cv.addEventListener('webglcontextlost', lost)
     ;(window as any).__karts = { race, eng, frame, world, THREE, still: () => { tin = 1; snap = true; fdt = 9; frame(world.tp, 0) }, stats: () => ({ calls: eng.info[0], triangles: eng.info[1], dpr, samples: eng.samples }) }

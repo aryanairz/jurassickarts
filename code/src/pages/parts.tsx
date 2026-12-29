@@ -3,20 +3,20 @@ import { LINK } from '../data'
 import { world } from '../world/store'
 import { cx, Drift, Leaves } from '../ui/kit'
 type Off = [number, number, number]
-type Pane = { stage: number; off: Off; bar?: number; size?: number }
+type Pane = { stage: number; off: Off; bar?: number }
 /** Which openings on to the 3D world are on screen right now, and how much of each. */
 const seen = new Map<Element, { h: number; get: () => Pane }>()
 let was: Element | null = null
 function settle() {
   let best: Element | null = null, h = 0; for (const [e, v] of seen) if (v.h > h) { best = e; h = v.h }
   const had = world.show; world.show = !!best || seen.size === 0; if (!best) return
-  const p = seen.get(best)!.get(), far = Math.abs(world.tp - p.stage) > 0.01; world.off = p.off; world.size = p.size; if (best !== was || far) { was = best; world.bar = p.bar ?? -1; world.tp = p.stage; world.stage = p.stage; if (had) world.cut = true; world.emit() }
+  const p = seen.get(best)!.get(), far = Math.abs(world.tp - p.stage) > 0.01; world.off = p.off; if (best !== was || far) { was = best; world.bar = p.bar ?? -1; world.tp = p.stage; world.stage = p.stage; if (had) world.cut = true; world.emit() }
 }
 /** An opening on to the 3D world. The world behind it goes to the given moment of the race. */
-export function View({ stage, off, bar, size, className, children, label }: Pane & { className?: string; children?: ReactNode; label?: string }) {
-  const root = useRef<HTMLElement>(null), pane = useRef<Pane>({ stage, off, bar, size }); pane.current = { stage, off, bar, size }
-  useEffect(() => { const e = root.current!, io = new IntersectionObserver(x => { const r = x[x.length - 1]; seen.set(e, { h: r.isIntersecting ? r.intersectionRect.height : 0, get: () => pane.current }); settle() }, { threshold: [0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1] }); seen.set(e, { h: e.getBoundingClientRect().top < innerHeight ? 1 : 0, get: () => pane.current }); settle(); io.observe(e); return () => { io.disconnect(); seen.delete(e); if (was === e) was = null; if (!seen.size) { world.show = true; world.bar = -1; world.size = undefined } } }, [])
-  useEffect(settle, [stage, off[0], off[1], off[2], size])
+export function View({ stage, off, bar, className, children, label }: Pane & { className?: string; children?: ReactNode; label?: string }) {
+  const root = useRef<HTMLElement>(null), pane = useRef<Pane>({ stage, off, bar }); pane.current = { stage, off, bar }
+  useEffect(() => { const e = root.current!, io = new IntersectionObserver(x => { const r = x[x.length - 1]; seen.set(e, { h: r.isIntersecting ? r.intersectionRect.height : 0, get: () => pane.current }); settle() }, { threshold: [0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1] }); seen.set(e, { h: e.getBoundingClientRect().top < innerHeight ? 1 : 0, get: () => pane.current }); settle(); io.observe(e); return () => { io.disconnect(); seen.delete(e); if (was === e) was = null; if (!seen.size) { world.show = true; world.bar = -1 } } }, [])
+  useEffect(settle, [stage, off[0], off[1], off[2]])
   return <section ref={root} aria-label={label} className={cx('relative', className)}>{children}</section>
 }
 /** Dark fade at the foot of a scene so text stays readable. */

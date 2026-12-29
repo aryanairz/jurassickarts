@@ -13,7 +13,7 @@ export class Kart {
     const { d, geo } = k; this.u = { uTb: { value: new THREE.Color(seat) }, uTa: { value: new THREE.Color(accent) }, uGr: { value: 0.42 }, uGl: { value: 14 } }
     this.mat = patch(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1 }), { paint: true, uniforms: this.u })
     const M = (i: number, to: THREE.Object3D, c?: THREE.Vector3) => { const m = new THREE.Mesh(geo[i], this.mat); m.castShadow = m.receiveShadow = true; if (c) { to.position.copy(c); m.position.copy(c).negate() } to.add(m); return m }
-    const bl = BLOB(); bl.position.set(0.1, 0.012, 0); this.root.add(this.lean, bl); M(0, this.lean); M(6 + (no % Math.max(1, geo.length - 6)), this.lean); this.hub = V(d.wheel[0]); this.ax = V(d.wheel[1]).normalize(); M(1, this.steer, this.hub); M(2, this.spin); this.spin.children[0].position.copy(V(d.drive)).negate(); this.drive.position.copy(V(d.drive)); this.drive.add(this.spin); this.lean.add(this.steer, this.drive)
+    const bl = BLOB(); bl.position.set(0.1, 0.012, 0); this.root.add(this.lean, bl); M(0, this.lean); if (no >= 0) M(6 + (no % Math.max(1, geo.length - 6)), this.lean); this.hub = V(d.wheel[0]); this.ax = V(d.wheel[1]).normalize(); M(1, this.steer, this.hub); M(2, this.spin); this.spin.children[0].position.copy(V(d.drive)).negate(); this.drive.position.copy(V(d.drive)); this.drive.add(this.spin); this.lean.add(this.steer, this.drive)
     d.casters.forEach((c, i) => { const g = new THREE.Group(); M(3 + i, g, V(c)); this.cast.push(g); this.lean.add(g) }); M(5, this.flag, V(d.flag)); this.lean.add(this.flag)
   }
   /** steer: how far the wheel is turned; roll: wheel spin in radians; slip: which way the casters trail */

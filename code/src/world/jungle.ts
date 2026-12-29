@@ -71,6 +71,8 @@ export class Jungle {
     for (const p of this.puts) if (p.k === 'log') { p.y = ground(p.x, p.z) + 0.22 * p.s; p.tz = Math.PI / 2 - 0.05 }
     const talls = this.puts.filter(p => ['bigA', 'bigB'].includes(p.k)); for (const p of talls) for (let i = 0; i < 2; i++) if (rnd() < density) { const a = rnd() * 6.283, d = ran(1.6, 3.8) * p.s, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (Math.abs(near(x, z).d) > 3.9 && free(x, z, 0.4)) this.puts.push({ k: 'vine', x, z, y: ran(8.2, 11.5) * p.s, r: rnd() * 6.283, s: ran(0.85, 1.25), v: rnd() }) }
   }
+  /** Takes out whatever stands in these circles. */
+  thin(c: number[][]) { const big: Record<string, number> = { bigA: 2.2, bigB: 2.2, thin: 1, palm: 1.4, young: 1.2, banana: 0.6, vine: 1.2 }; this.puts = this.puts.filter(p => p.k === 'grass' || p.k === 'creep' || c.every(q => (q[0] - p.x) ** 2 + (q[1] - p.z) ** 2 > (q[2] + (big[p.k] ?? 0.2) * p.s) ** 2)) }
   /** Same plant, same chunk of jungle: one draw call. */
   build() {
     const cells = new Map<string, Put[]>(), C = this.weak ? 58 : 36; for (const p of this.puts) { const k = p.k + '|' + Math.floor((p.x + 200) / C) + '|' + Math.floor((p.z + 200) / C); (cells.get(k) || cells.set(k, []).get(k)!).push(p) }

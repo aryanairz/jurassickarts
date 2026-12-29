@@ -18,7 +18,6 @@
 @custom-variant low (@media (max-height: 480px) and (orientation: landscape));
 @layer base {
   * { border-color: color-mix(in oklab, var(--paper) 26%, transparent); }
-  .on-paper, .on-paper * { border-color: var(--rule); }
   html { scrollbar-color: #5b6150 var(--ground); scroll-padding-top: 96px; }
   body { font-family: var(--font-sans); font-size: 17px; line-height: 1.55; font-weight: 450; background: var(--ground); color: var(--paper); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
   h1, h2 { font-family: "Anybody Variable", sans-serif; font-weight: 900; font-stretch: 68%; line-height: .9; letter-spacing: -.005em; text-wrap: balance; }
@@ -27,7 +26,6 @@
   a, button, summary, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   button, summary { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
-  .on-paper :focus-visible { outline-color: var(--ink); }
   ::selection { background: var(--orange); color: var(--ink); }
 }
 @layer components {
@@ -46,33 +44,17 @@
 .btn.alt { background: var(--paper); }
 .btn.sm { min-height: 44px; padding: 0 18px; font-size: 16px; }
 @media (max-height: 480px) and (orientation: landscape) { .btn { min-height: 46px; } .btn.sm { min-height: 44px; padding: 0 12px; font-size: 15px; } }
-.on-paper .btn.alt { background: var(--well); }
-.btn[aria-disabled=true], .on-paper .btn[aria-disabled=true] { background: var(--well); color: var(--mute); }
 
 /* Headline lines slide in one after the other. */
 .drift > span { display: block; width: max-content; max-width: 100%; animation: drift .55s cubic-bezier(.16, 1, .3, 1) backwards; } .drift > span:nth-child(2) { animation-delay: .06s; }
-@keyframes drift { from { transform: translateX(-36px); opacity: 0; } }
-
-/* Form controls on the booking panel */
-.pick { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 46px; border-radius: 3px; background: var(--well); color: var(--ink); font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color .15s, color .15s; }
-.pick:has(input:checked), .pick[aria-pressed=true] { background: var(--ink); color: var(--paper); } .pick:has(input:disabled), .pick:disabled { background: transparent; color: #7d8370; cursor: not-allowed; text-decoration: line-through; }
-.pick input { position: absolute; inset: 0; opacity: 0; cursor: inherit; margin: 0; width: 100%; height: 100%; } .pick:has(input:focus-visible) { outline: 3px solid var(--orange); outline-offset: 2px; }
-.field { width: 100%; min-height: 54px; padding: 0 16px; border-radius: 3px; background: var(--paper); color: var(--ink); border: 0; font-size: 18px; font-weight: 500; } .field::placeholder { color: #6a705d; } .field:focus { outline: 3px solid var(--orange); outline-offset: 0; }
-.on-paper .field { border: 1px solid #8a907b; }
-/* The box on a booking question nobody has answered yet */
-.choose { flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 13px; border: 1px solid #8a907b !important; border-radius: 3px; font-size: 16px; font-weight: 600; transition: background-color .15s, color .15s; }
-.step { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 3px; background: var(--well); color: var(--ink); transition: background-color .15s, color .15s; } .step:disabled { background: transparent; color: #a3a896; cursor: not-allowed; }
+@keyframes drift { from { transform: translateX(-36px); } }
 
 /* Hover colours are for a mouse only. On a touch screen they would stay on after a tap, so a press dims the button instead. */
 @media (hover: hover) {
   .link:hover { text-decoration-thickness: 2px; }
-  .btn:not([aria-disabled=true]):hover { background: var(--paper); } .btn.alt:not([aria-disabled=true]):hover { background: var(--rule); }
-  .on-paper .btn:not([aria-disabled=true]):hover { background: var(--ink); color: var(--paper); }
-  .pick:not(:has(input:checked), [aria-pressed=true], :has(input:disabled), :disabled):hover { background: var(--rule); }
-  .step:not(:disabled):hover, .group:hover .choose { background: var(--ink); color: var(--paper); }
+  .btn:hover { background: var(--paper); } .btn.alt:hover { background: var(--rule); }
 }
-@media (hover: none) { .btn:not([aria-disabled=true]):active, .pick:active, .step:not(:disabled):active { filter: brightness(.86); } }
-.scrolls { scrollbar-width: thin; scrollbar-color: #a5ab92 transparent; }
+@media (hover: none) { .btn:active { filter: brightness(.86); } }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* Tall screens: the second word of the name sits in front, under the kart. */
