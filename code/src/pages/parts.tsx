@@ -23,9 +23,9 @@ export function View({ stage, off, bar, className, children, label }: Pane & { c
 export const Fade = () => <div className="pointer-events-none absolute -inset-x-px inset-y-0 bg-[linear-gradient(to_top,rgb(12_16_8/.90),rgb(12_16_8/.62)_44%,rgb(12_16_8/.30)_66%,transparent_84%)] sm:bg-[linear-gradient(to_top,rgb(12_16_8/.88),rgb(12_16_8/.46)_32%,transparent_62%)]" />
 export const H2 = ({ lines, className }: { lines: string[]; className?: string }) => <Drift lines={lines} className={cx('text-[clamp(48px,7vw,116px)]', className)} />
 /** Page opener: the title over the live scene. `split` puts the children beside the title on a phone held sideways. */
-export function Hero({ lines, text, children, short, split, ...pane }: Pane & { lines: string[]; text?: ReactNode; children?: ReactNode; short?: boolean; split?: boolean }) {
+export function Hero({ lines, text, children, split, ...pane }: Pane & { lines: string[]; text?: ReactNode; children?: ReactNode; split?: boolean }) {
   return (
-    <View {...pane} className={cx('flex items-end', short ? 'min-h-[80svh]' : 'min-h-[100svh]')}>
+    <View {...pane} className={"flex min-h-[100svh] items-end"}>
       <Fade /><div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(12_16_8/.55),transparent_46%)] max-sm:hidden" /><div className="pointer-events-none absolute inset-x-0 top-0 h-[170px] bg-[linear-gradient(to_bottom,rgb(12_16_8/.6),transparent)]" />
       <div className={cx('wide pointer-events-none relative pb-[clamp(96px,11vw,170px)] pt-40 low:pb-[76px] low:pt-[68px]', split && 'low:grid low:grid-cols-[minmax(0,1fr)_minmax(0,350px)] low:items-end low:gap-x-8')}><div><Drift as="h1" lines={lines} className="cast text-[clamp(48px,15.8vw,60px)] sm:text-[clamp(60px,9.6vw,164px)] !leading-[.94] low:text-[48px]" />{text && <div className="shade mt-5 low:mt-2 max-w-[46ch] text-[clamp(18px,1.4vw,21px)] font-[500] leading-[1.5]">{text}</div>}</div>{children && <div className={cx('pointer-events-auto mt-7', split ? 'low:mt-0' : 'low:mt-4')}>{children}</div>}</div>
     </View>

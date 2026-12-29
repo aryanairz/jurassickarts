@@ -73,11 +73,11 @@ export function Footer({ page }: { page: Page }) {
   return (
     <footer data-solid className="solid relative z-10 text-[16px]">
       <div className="wide pb-8 pt-14">
-        <div className={cx('grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_.7fr]', page !== 'home' && page !== 'rides' && 'border-t pt-14')}>
+        <div className={cx('grid gap-x-10 gap-y-10 sm:grid-cols-2', page !== 'visit' && 'lg:grid-cols-[1.3fr_1fr_1.2fr_.7fr]', page !== 'home' && page !== 'rides' && page !== 'visit' && 'border-t pt-14')}>
           <div><a href="#home" aria-label="Jurassic Karts, home" className="inline-block"><Logo size={52} className="h-[24px]" /></a>
             <p className="mt-5 grid justify-items-start gap-1 pointer-coarse:mt-3 pointer-coarse:gap-0"><a className={cx(TAP, 'text-[20px] font-[700]')} href={TEL}>{PHONE}</a><a className={TAP} href={'mailto:' + EMAIL}>{EMAIL}</a><a className={TAP} href={LINK.insta}>Instagram</a></p></div>
-          {PLACES.map((p, i) => <div key={p.city}><h2 className="!font-sans !text-[17px] !font-[700] !leading-[1.3] !tracking-normal !normal-case" style={{ fontStretch: '100%' }}>{p.city}</h2><address className="mt-2 not-italic">{p.name}<br />{p.lines[0]}<br />{p.lines[1]}</address><p className="mt-2">{status(i).text}</p><a className="link mt-2 inline-block pointer-coarse:mt-0 pointer-coarse:py-2.5" href={p.map}>Directions</a></div>)}
-          <ul className="grid content-start gap-2 max-sm:grid-cols-2 pointer-coarse:gap-y-0">{NAV.map(([l, id]) => <li key={id}><a className={TAP} href={'#' + id}>{l}</a></li>)}<li><a className={TAP} href={LINK.book} target="_blank" rel="noopener">Book now</a></li><li><a className={TAP} href={LINK.waiver}>Waiver</a></li><li><a className={TAP} href={LINK.loyalty}>Loyalty rewards</a></li></ul>
+          {page !== 'visit' && PLACES.map((p, i) => <div key={p.city}><h2 className="!font-sans !text-[17px] !font-[700] !leading-[1.3] !tracking-normal !normal-case" style={{ fontStretch: '100%' }}>{p.city}</h2><address className="mt-2 not-italic">{p.name}<br />{p.lines[0]}<br />{p.lines[1]}</address><p className="mt-2">{status(i).text}</p><a className="link mt-2 inline-block pointer-coarse:mt-0 pointer-coarse:py-2.5" href={p.map}>Directions</a></div>)}
+          <ul className={cx('grid content-start gap-2 max-sm:grid-cols-2 pointer-coarse:gap-y-0', page === 'visit' && 'gap-x-10 sm:grid-cols-2')}>{NAV.map(([l, id]) => <li key={id}><a className={TAP} href={'#' + id}>{l}</a></li>)}<li><a className={TAP} href={LINK.book} target="_blank" rel="noopener">Book now</a></li><li><a className={TAP} href={LINK.waiver}>Waiver</a></li><li><a className={TAP} href={LINK.loyalty}>Loyalty rewards</a></li></ul>
         </div>
         <p className="mt-14 text-[14px] text-paper/70">Concept site, not affiliated with Jurassic Karts.</p>
       </div>
