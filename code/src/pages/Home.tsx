@@ -18,9 +18,9 @@ const Tracks = () => (
   </ul>
 )
 export default function Home() {
-  const [flat, setFlat] = useState(world.failed); useEffect(() => world.on(() => setFlat(world.failed)), [])
+  const [flat, setFlat] = useState(world.flat); useEffect(() => world.on(() => setFlat(world.flat)), [])
   const stops: ReactNode[] = [
-    <>{flat && <span className="mb-6 flex w-full max-w-[1100px] flex-wrap items-end gap-x-[3%] gap-y-3 max-sm:mb-0"><Icon s={WORD_A} className="flat-a shade w-[56%]" /><Icon s={WORD_B} className="flat-b shade w-[38%]" /></span>}<Icon s={WORD_B} className="tall mb-5 w-full drop-shadow-[0_2px_18px_rgb(10_14_6/.6)]" /><p className="shade big text-[clamp(34px,4.6vw,78px)]">Indoor drift karts</p><P short>Dinosaur-themed racing for toddlers, kids and adults. Tracks in McAllen and Mercedes, Texas.</P><Row><BookLink /><a className="btn alt" href="#rides">See the karts</a></Row></>,
+    <>{flat && <span className="mb-6 flex w-full max-w-[1100px] flex-wrap items-end gap-x-[3%] gap-y-3 max-sm:mb-0 [@media(max-aspect-ratio:21/20)]:hidden"><Icon s={WORD_A} className="flat-a shade w-[56%]" /><Icon s={WORD_B} className="flat-b shade w-[38%]" /></span>}<Icon s={WORD_B} className="tall mb-5 w-full drop-shadow-[0_2px_18px_rgb(10_14_6/.6)]" /><p className="shade big text-[clamp(34px,4.6vw,78px)]">Indoor drift karts</p><P short>Dinosaur-themed racing for toddlers, kids and adults. Tracks in McAllen and Mercedes, Texas.</P><Row><BookLink /><a className="btn alt" href="#rides">See the karts</a></Row></>,
     <><H lines={['Races from $15']} /><P short>Prices are per racer.</P><PriceList className="mt-6 w-full max-w-[560px] low:mt-3 low:max-w-[320px]" /><Row><BookLink /></Row></>,
     <><H lines={['Two locations']} /><Tracks /></>,
     <><H lines={['Parties']} /><P>Birthdays, teams and groups. $40 per player, 10 players or more.</P><Row><BookLink>Book a party</BookLink><a className="btn alt" href="#parties">Party details</a></Row></>,

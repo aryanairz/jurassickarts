@@ -6,15 +6,17 @@ import { ground, REFLECT } from './jungle'
 import { horn, type Dino } from './dino'
 import { stride, RAPTOR_RUN, REX_RUN } from './gait'
 import { dye, type Paint } from './trike'
-/** The two scenes on the Games page: a raptor on the bungee trampoline (McAllen) and raptors on the playground (Mercedes). Sizes are metres. */
-const V3 = THREE.Vector3, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, sm = (x: number, a: number, b: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
-type P3 = [number, number, number]
+import { ACT, Acts } from './acts'
+/** The scenes on the Games page. The bungee trampoline and the playground are built here, the shorter ones in acts.ts. Sizes are metres. */
+const V3 = THREE.Vector3, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp
+export const sm = (x: number, a: number, b: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+export type P3 = [number, number, number]
 const Y = new V3(0, 1, 0)
-const STEEL: Paint = { c: '#2b2e31', rough: 0.42, metal: 0.7 }, YELLOW: Paint = { c: '#f2b41c', rough: 0.34 }, BLACK: Paint = { c: '#17181a', rough: 0.7 }, ORANGE: Paint = { c: '#e8661c', rough: 0.4 }, TEAL: Paint = { c: '#1f7f86', rough: 0.36 }, WOOD: Paint = { c: '#8a5a33', rough: 0.78 }, PLANK: Paint = { c: '#a87446', rough: 0.8 }, CREAM: Paint = { c: '#efe8d2', rough: 0.4 }, GREEN: Paint = { c: '#4f8a3a', rough: 0.42 }, ROPE: Paint = { c: '#c9b182', rough: 0.9 }
+export const STEEL: Paint = { c: '#2b2e31', rough: 0.42, metal: 0.7 }, YELLOW: Paint = { c: '#f2b41c', rough: 0.34 }, BLACK: Paint = { c: '#17181a', rough: 0.7 }, ORANGE: Paint = { c: '#e8661c', rough: 0.4 }, TEAL: Paint = { c: '#1f7f86', rough: 0.36 }, WOOD: Paint = { c: '#8a5a33', rough: 0.78 }, PLANK: Paint = { c: '#a87446', rough: 0.8 }, CREAM: Paint = { c: '#efe8d2', rough: 0.4 }, GREEN: Paint = { c: '#4f8a3a', rough: 0.42 }, ROPE: Paint = { c: '#c9b182', rough: 0.9 }
 /** A bar between two points: round, or square when `sq` is given. */
-const bar = (a: P3, b: P3, r: number, p: Paint, r2 = r, seg = 10) => { const A = new V3(...a), d = new V3(...b).sub(A), L = d.length(), g = new THREE.CylinderGeometry(r2, r, L, seg); g.applyMatrix4(new THREE.Matrix4().compose(A.addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(Y, d.normalize()), new V3(1, 1, 1))); return dye(g, p) }
-const slab = (c: P3, s: P3, p: Paint, tilt = 0) => dye(new THREE.BoxGeometry(...s).rotateZ(tilt).translate(...c), p)
-const ball = (c: P3, r: number, p: Paint) => dye(new THREE.SphereGeometry(r, 14, 10).translate(...c), p)
+export const bar = (a: P3, b: P3, r: number, p: Paint, r2 = r, seg = 10) => { const A = new V3(...a), d = new V3(...b).sub(A), L = d.length(), g = new THREE.CylinderGeometry(r2, r, L, seg); g.applyMatrix4(new THREE.Matrix4().compose(A.addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(Y, d.normalize()), new V3(1, 1, 1))); return dye(g, p) }
+export const slab = (c: P3, s: P3, p: Paint, tilt = 0) => dye(new THREE.BoxGeometry(...s).rotateZ(tilt).translate(...c), p)
+export const ball = (c: P3, r: number, p: Paint) => dye(new THREE.SphereGeometry(r, 14, 10).translate(...c), p)
 
 const MAT_Y = 0.92, MAST: P3[] = [[0, 6.1, -2.75], [0, 6.1, 2.75]], KID = 0.84, UP = 2.5, AIR = 1.75, LAND = 0.55
 function trampoline() {
@@ -61,20 +63,21 @@ function playground() {
 const ROUND: [number, number, number, number, number][] = [[-2.95, 0, B.z, 1.5, 0], [-W, B.d, B.z, 1.3, 0], [-0.05, B.d, B.z - 0.25, 1.4, 0], [0, B.d - 0.08, B.z - W, 1.4, 0], [0, (A.d + B.d) / 2 - 0.16, (A.z + B.z) / 2, 1.4, 0], [0, A.d, A.z + W, 1.2, 0], [0.18, A.d, A.z + 0.12, 0.9, 0], [0.95, A.d, A.z, 1.5, 0.5], [1.9, 1.52, A.z, 2.8, 1], [2.9, 0.78, A.z, 3.4, 1], [3.65, 0.34, A.z, 2.6, 1], [4.5, 0.22, A.z, 1.8, 0.4], [5.0, 0, A.z - 0.35, 1.8, 0], [4.7, 0, -2.9, 2.2, 0], [3.3, 0, -3.6, 2.6, 0], [0, 0, -3.6, 2.8, 0], [-2.6, 0, -3.0, 2.8, 0], [-4.2, 0, -1.0, 2.6, 0], [-4.4, 0, 0.9, 2.2, 0], [-3.8, 0, B.z - 0.1, 1.8, 0]]
 export type GamesLook = { q: number; t: number }
 export class Games {
-  rig = new THREE.Group(); park = new THREE.Group(); private mat: THREE.Mesh; private cord: THREE.InstancedMesh; private belt: THREE.Mesh; private path: THREE.CatmullRomCurve3; private when: number[] = [0]; private dist: number[] = [0]; private gone = 0; private v = new V3()
-  constructor(public s1: number, public s2: number, scene: THREE.Scene, private kids: Dino[]) {
+  rig = new THREE.Group(); park = new THREE.Group(); private mat: THREE.Mesh; private cord: THREE.InstancedMesh; private belt: THREE.Mesh; private path: THREE.CatmullRomCurve3; private when: number[] = [0]; private dist: number[] = [0]; private gone = 0; private acts: Acts; private was = -1; private t0 = 0; private v = new V3()
+  constructor(public s1: number, public s2: number, scene: THREE.Scene, private kids: Dino[], rex: Dino) {
     const paint = () => patch(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1 }), { paint: true, uniforms: { uTb: { value: new THREE.Color(0) }, uTa: { value: new THREE.Color(0) }, uGr: { value: 0.12 }, uGl: { value: 0 } } }), m = paint(), both = paint(); both.side = THREE.DoubleSide
     const add = (g: THREE.BufferGeometry, to: THREE.Object3D, k = m) => { const o = new THREE.Mesh(g, k); o.castShadow = o.receiveShadow = true; to.add(o); return o }
     add(trampoline(), this.rig); this.mat = add(bed(), this.rig, both); this.mat.position.y = MAT_Y; add(playground(), this.park, both)
     const cg = dye(new THREE.CylinderGeometry(0.017, 0.017, 1, 6).translate(0, 0.5, 0), ORANGE); this.cord = new THREE.InstancedMesh(cg, m, 6); this.cord.frustumCulled = false; this.cord.castShadow = true; this.rig.add(this.cord)
     this.belt = add(mergeGeometries([dye(new THREE.TorusGeometry(0.245, 0.035, 10, 32).rotateY(Math.PI / 2), ORANGE), ball([0, 0, 0.27], 0.05, STEEL), ball([0, 0, -0.27], 0.05, STEEL)])!, kids[0].bone.hips); this.belt.visible = false
     for (const [o, s, turn] of [[this.rig, s1, -0.50], [this.park, s2, -0.42]] as const) { const q = at(s, 0); o.position.copy(q.p); o.rotation.y = q.h + turn; o.visible = false; o.traverse(k => k.layers.enable(REFLECT)); scene.add(o); o.updateMatrixWorld(true) }
+    this.acts = new Acts(scene, { p: at(s1, 0).p.clone(), h: at(s1, 0).h }, both, kids, rex)
     this.path = new THREE.CatmullRomCurve3(ROUND.map(p => new V3(p[0], p[1], p[2])), true, 'centripetal'); ROUND.forEach((p, i) => { const n = ROUND[(i + 1) % ROUND.length]; let L = 0; const a = this.spot(i, new V3()), b = new V3(); for (let k = 1; k <= 8; k++) { this.spot(i + k / 8, b); L += a.distanceTo(b); a.copy(b) } this.dist.push(this.dist[i] + L); this.when.push(this.when[i] + (L * 2) / (p[3] + n[3])) })
   }
   private spot(i: number, out: THREE.Vector3) { return this.path.getPoint((((i / ROUND.length) % 1) + 1) % 1, out) }
-  hide() { if (!this.gone) for (const o of [this.rig, this.park, this.belt]) o.visible = false; this.gone = 1; this.kids[0].root.scale.setScalar(1.12); this.kids[1].root.scale.setScalar(1); this.kids[2].root.scale.setScalar(1.05); for (const k of this.kids) k.root.rotation.order = 'XYZ' }
-  /** q 0 is the trampoline, 1 the playground. */
-  pose({ q, t }: GamesLook, rex: Dino) { this.gone = 0; const one = q < 0.5; this.rig.visible = this.belt.visible = one; this.park.visible = !one; for (const k of this.kids) { k.root.visible = true; k.root.rotation.order = 'YXZ' } if (one) this.jump(t, rex); else this.play(t, rex) }
+  hide() { if (!this.gone) for (const o of [this.rig, this.park, this.belt]) o.visible = false; this.acts.hide(); this.was = -1; this.gone = 1; this.kids[0].root.scale.setScalar(1.12); this.kids[1].root.scale.setScalar(1); this.kids[2].root.scale.setScalar(1.05); for (const k of this.kids) k.root.rotation.order = 'XYZ' }
+  /** q 0 is the trampoline, 1 the playground, and from 2 on the short scenes. */
+  pose({ q, t }: GamesLook, rex: Dino) { this.gone = 0; q = Math.round(q); if (q !== this.was) { this.was = q; this.t0 = t } const one = q === 0, u = t - this.t0; this.rig.visible = this.belt.visible = one; this.park.visible = q === 1; if (q > 1) { this.acts.pose(q - 2, u % ACT, t); return } this.acts.hide(); for (const k of this.kids) { k.root.visible = true; k.root.rotation.order = 'YXZ' } if (one) this.jump(u, rex); else this.play(t, rex) }
   private legs(d: Dino, a: number, b: number, c: number) { for (const s of ['L', 'R']) { d.bone['femur' + s].rotation.z += a; d.bone['tibia' + s].rotation.z += b; d.bone['meta' + s].rotation.z += c } }
   private jump(t: number, rex: Dino) {
     const [d, k1, k2] = this.kids, T = AIR + LAND, u = t + LAND + AIR * 0.40, n = Math.floor(u / T), f = u - n * T, air = f > LAND, a = air ? (f - LAND) / AIR : 0, push = air ? 0 : Math.sin((f / LAND) * Math.PI), high = air ? 4 * a * (1 - a) : 0, flip = n % 2 === 0, turn = air && flip ? sm(a, 0.10, 0.92) * Math.PI * 2 : 0, h0 = d.joint.hips.y * KID

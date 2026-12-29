@@ -20,6 +20,7 @@
   * { border-color: color-mix(in oklab, var(--paper) 26%, transparent); }
   html { scrollbar-color: #5b6150 var(--ground); scroll-padding-top: 96px; }
   body { font-family: var(--font-sans); font-size: 17px; line-height: 1.55; font-weight: 450; background: var(--ground); color: var(--paper); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  #root { overflow-x: clip; } /* some backgrounds reach 1px past the edge to hide a seam */
   h1, h2 { font-family: "Anybody Variable", sans-serif; font-weight: 900; font-stretch: 68%; line-height: .9; letter-spacing: -.005em; text-wrap: balance; }
   h3 { font-weight: 700; line-height: 1.25; }
   body:has(dialog[open]) { overflow: hidden; }
@@ -59,6 +60,6 @@
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* Tall screens: the second word of the name sits in front, under the kart. */
-@layer components { .tall { display: none; } @media (max-aspect-ratio: 21/20) { .tall { display: block; } .flat-a { width: 100%; } .flat-b { display: none; } } @media (max-aspect-ratio: 21/20) and (min-width: 640px) { .tall { width: calc(100% + 232px); max-width: none; } } }
+@layer components { .tall { display: none; } @media (max-aspect-ratio: 21/20) { .tall { display: block; } .flat-a, .flat-b { display: none; } } @media (max-aspect-ratio: 21/20) and (min-width: 640px) { .tall { width: calc(100% + 232px); max-width: none; } } }
 /* Small phones, and phones held sideways: smaller headlines. */
 @media ((max-height: 720px) and (max-width: 639px)) or ((max-height: 480px) and (orientation: landscape)) { .short-hide { display: none; } .short-sm { font-size: 40px !important; } }

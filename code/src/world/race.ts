@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { pic, shape } from '../lib/file'
+import { grab, packed, pic, shape } from '../lib/file'
 import { Engine, type Shot } from './engine'
 import { U, patch } from './env'
 import { at, near, sAt, LENGTH } from './track'
@@ -25,7 +25,7 @@ const B64 = (s: string) => { const b = atob(s), a = new Uint8Array(b.length); fo
 const V3 = THREE.Vector3, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, sm = (x: number, a: number, b: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 /** Where things stand along the road. The home page is one straight shot: the chase, the T. rex up close, the valley, the finish. The start line, the hairpin and the show karts belong to other pages. */
 const A0 = sAt(-2, 0), A1 = A0 + 6, FIN = 13, LINE = sAt(14, 66), BEND = sAt(29, 14), HOP = sAt(-4, 26.4), PARK = sAt(-41, 33.5)
-export const HERO = 0, CLOSE = 1, FAR = 2, FINISH = 3, GRID = 4, DRIFT = 5, SHOW = 6, GAMES = 9, LAST = 10
+export const HERO = 0, CLOSE = 1, FAR = 2, FINISH = 3, GRID = 4, DRIFT = 5, SHOW = 6, GAMES = 9, PLAY = 10, LAST = 15
 const G = { rex: (REX_RUN.front + REX_RUN.back) / REX_RUN.duty }
 type Key = number[]
 // one number for each moment up to the hairpin; `late` is where things wait, under the camera, before the finish comes into view
@@ -35,6 +35,7 @@ const K = {
 }
 type Cam = { s: number; off: number; h: number; ts: number; toff: number; th: number; fov: number; hf: number; focus: number; half: number; ex?: number; hz?: number; roll?: number; world?: [number[], number[]]; tall?: [number[], number[]] }
 const SHOT = { off: 1.0, h: 0.92, toff: 0, th: 0.62, fov: 41, hf: 37, focus: 3.6, half: 9, ex: 0.74, hz: 0.0080 }
+const ACTS = { s: HOP + 8.6, off: 0.2, h: 1.55, ts: HOP, toff: 0, th: 1.95, fov: 40, hf: 50, focus: 8.4, half: 11, ex: 0.86, hz: 0.0070 }
 const CAMS: Cam[] = [
   { s: A0 + 5.2, off: 1.5, h: 0.62, ts: A0 - 2.2, toff: -0.15, th: 1.72, fov: 40, hf: 40, focus: 6.2, half: 12, hz: 0.0080, roll: -0.035 },
   { s: A1 + 3.0, off: 2.5, h: 0.66, ts: A1 - 2.6, toff: -0.35, th: 1.75, fov: 47, hf: 46, focus: 4.6, half: 12, hz: 0.0080, roll: 0.02 },
@@ -45,6 +46,7 @@ const CAMS: Cam[] = [
   { ...SHOT, s: A0 + 3.5, ts: A0 - 0.2, th: 0.94, hf: 43 }, { ...SHOT, s: A0 + 3.45, ts: A0 - 0.1, th: 0.74 }, { ...SHOT, s: A0 + 3.2, ts: A0, th: 0.60 },
   { s: HOP + 9.8, off: 0.3, h: 1.35, ts: HOP, toff: 0, th: 3.15, fov: 45, hf: 47, focus: 9.8, half: 11, ex: 0.74, hz: 0.0070 },
   { s: PARK + 10.2, off: 0.6, h: 1.7, ts: PARK, toff: 0, th: 1.95, fov: 42, hf: 50, focus: 9.5, half: 12, ex: 0.72, hz: 0.0070 },
+  ACTS, ACTS, ACTS, ACTS, { ...ACTS, h: 2.9, th: 1.45 },
 ]
 /** The open spots the jungle was first grown around. They stay as they were, so that every tree stays where it is; plants in the way of newer shots are taken out afterwards. */
 const FIRST: ([number, number, number, number, number] | null)[] = [[A0 + 5.2, 1.5, A0 - 2.2, -0.15, 3.4], [BEND + 3.5, -2.0, BEND - 0.5, -0.45, 4.6], [sAt(-4, 26.4) - 11.4, -0.3, sAt(-4, 26.4) - 1.5, 0.12, 3.4], [sAt(-41, 33.5) + 4.6, -2.5, sAt(-41, 33.5) - 0.9, 0.1, 3.4], null, [LINE + 12.6, 0.4, LINE, 0, 3.4], [LINE + 5.7, 0.1, LINE - 3.2, 0, 3.4]]
@@ -56,10 +58,10 @@ export type Look = { p: number; t: number; creep: number; az: number; el: number
 export class Race {
   eng: Engine; tex = {} as Record<string, THREE.Texture>; data: Record<string, any> = {}; rex!: Dino; raptors: Dino[] = []; longs: Dino[] = []; karts: { k: Kart; r: Rider }[] = []; jungle!: Jungle; refl = new THREE.Layers(); smoke!: Smoke; mist!: Smoke; splash!: THREE.InstancedMesh; motes!: THREE.Points; pivot = new V3(); grid!: Grid; show!: Show; games!: Games; private kits!: KartKit; private RT!: { a: THREE.Texture; n: THREE.Texture; o: THREE.Texture }; private tmp = new V3()
   constructor(public weak: boolean, canvas?: HTMLCanvasElement) { this.eng = new Engine(weak, canvas); this.refl.set(REFLECT) }
-  async load(tick: (done: number, all: number) => void) {
+  async load(tick: (done: number, all: number) => void, stop?: AbortSignal) {
     const T: [string, boolean, boolean][] = [['wall', true, false], ['noise', false, true], ['dapple', false, true], ['leaf', true, false], ['leaf-n', false, false], ['litter-a', true, true], ['litter-n', false, true], ['road-a', true, true], ['road-n', false, true], ['bark-a', true, true], ['bark-n', false, true], ['rock-a', true, true], ['rock-n', false, true], ...['rex', 'raptor', 'long', 'rider'].flatMap(n => [[n + '-a', true, false], [n + '-n', false, false], [n + '-o', false, false]] as [string, boolean, boolean][])]
     const kart = this.weak ? 'kart-lo' : 'kart', J = ['flora', 'props', kart, 'rex', 'raptor', 'long', 'rider'], all = T.length + J.length; let done = 0; const hit = () => tick(++done, all), aniso = this.weak ? 2 : 8, tl = new THREE.ImageLoader()
-    await Promise.all([...T.map(async ([n, srgb, rep]) => { let im: HTMLImageElement | HTMLCanvasElement = await tl.loadAsync(pic('tex/' + n + (this.weak && SMALL.includes(n) ? '-s' : '') + '.webp')); if (this.weak && im.width > 1024) { const c = document.createElement('canvas'); c.width = im.width / 2; c.height = im.height / 2; c.getContext('2d')!.drawImage(im, 0, 0, c.width, c.height); im = c } const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; this.tex[n] = t; hit() }), ...J.map(async n => { this.data[n] = await shape('data/' + n + '.json'); hit() })])
+    await Promise.all([...T.map(async ([n, srgb, rep]) => { const f = 'tex/' + n + (this.weak && SMALL.includes(n) ? '-s' : '') + '.webp', url = packed ? pic(f) : URL.createObjectURL(await grab(f, stop)); let im: HTMLImageElement | HTMLCanvasElement = await tl.loadAsync(url); if (!packed) URL.revokeObjectURL(url); if (this.weak && im.width > 1024) { const c = document.createElement('canvas'); c.width = im.width / 2; c.height = im.height / 2; c.getContext('2d')!.drawImage(im, 0, 0, c.width, c.height); im = c } const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; this.tex[n] = t; hit() }), ...J.map(async n => { this.data[n] = await shape('data/' + n + '.json', stop); hit() })])
     U.uNoi.value = this.tex.noise; U.uDap.value = this.tex.dapple
   }
   beast(n: string) { const t = this.tex, m = { skin: patch(new THREE.MeshStandardMaterial({ map: t[n + '-a'], normalMap: t[n + '-n'], aoMap: t[n + '-o'], roughnessMap: t[n + '-o'], metalness: 0, normalScale: new THREE.Vector2(1.25, 1.25) }), { key: 'beast' }), horn: patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 }), { key: 'horn' }), eye: patch(eyeMat(), { key: 'eye', dapple: 0 }) }; return m }
@@ -79,7 +81,7 @@ export class Race {
     const lm = this.beast('long'); [[-93, 10, 0.55, 1.05], [-110, -14, 0.9, 1.2], [-121, 20, 0.2, 0.92]].forEach(([x, z, r, k]) => { const d = new Dino(this.data.long as DinoPack, lm); d.root.position.set(x, ground(x, z) - 0.1, z); d.root.rotation.y = r; d.root.scale.setScalar(k); this.longs.push(d); s.add(d.root) }); yield 'long'
     const kit = (this.kits = new KartKit(this.data[this.weak ? 'kart-lo' : 'kart'] as KartPack)), RT = (this.RT = { a: t['rider-a'], n: t['rider-n'], o: t['rider-o'] })
     for (const [no, seat, top, hat, spike, size] of [[0, 0x15161a, 0xb5401c, 0xf2efe6, 0xf07a18, 1], [1, 0x0b3a8c, 0x2c6b57, 0xf0a51e, 0x1d6b4f, 0.94], [2, 0x15161a, 0x39547e, 0xc23a1f, 0xf4e9d0, 0.97]]) { const k = new Kart(kit, no, seat), r = new Rider(this.data.rider as DinoPack, RT, k.hub, k.ax, top, hat, spike); k.lean.add(r.root); k.root.scale.setScalar(size); s.add(k.root); reflect(k.root); this.karts.push({ k, r }) } yield 'karts'
-    this.show = new Show(kit, A0, s, this.weak); yield 'show'; this.games = new Games(HOP, PARK, s, this.raptors); yield 'games'
+    this.show = new Show(kit, A0, s, this.weak); yield 'show'; this.games = new Games(HOP, PARK, s, this.raptors, this.rex); yield 'games'
     this.props(); s.add(this.water()); this.smoke = new Smoke(this.weak ? 70 : 120); s.add(this.smoke.mesh); this.mist = new Smoke(26); s.add(this.mist.mesh); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 6 + 44 * Math.sqrt(i / 26); this.mist.set(i, new V3(VALLEY.x + 8 + Math.cos(a) * r, -1.2 + (i % 5) * 0.7, VALLEY.z + 4 + Math.sin(a) * r * 0.8), 15 + (i % 7) * 2.4, 0.075, 0) } this.mist.done()
     const L = (k: number, off: number, h: number) => { const p = at(k, off).p; p.y = h; return p }, q = this.weak ? 0.5 : 1; s.add(makeLeaves(t.leaf, [{ p: L(A0 - 1, 0, 1.8), n: 70 * q, r: [7, 1.8, 3.4], green: 0 }, { p: L(BEND, 0, 1.2), n: 40 * q, r: [5, 1.2, 5], green: 0 }, { p: L(sAt(-4, 26.4) - 6, 0, 1.5), n: 60 * q, r: [8, 1.5, 3.2], green: 0 }, { p: L(sAt(-41, 33.5), 0, 1.2), n: 40 * q, r: [6, 1.2, 4], green: 0 }, { p: L(LINE + 3, 0, 2.4), n: 34 * q, r: [7, 2.4, 4], green: 0 }, { p: L(FIN + 5, 0, 2.4), n: 34 * q, r: [7, 2.4, 4], green: 0 }], this.weak))
     this.motes = makeMotes(this.weak ? 220 : 520); s.add(this.motes); this.splash = makeSplash(this.weak ? 140 : 340, 0.34); s.add(this.splash); yield 'props'
@@ -136,8 +138,8 @@ export class Race {
     this.pivot.copy(tar); const n = f < 0.5 ? A : B, k = pos.clone().sub(tar), R = k.length(); if (o.az || o.el) { const th = Math.atan2(k.x, k.z) + o.az, y0 = Math.asin(clamp(k.y / R, -1, 1)), y = clamp(y0 + o.el, Math.asin(clamp((0.28 - tar.y) / R, -1, 1)), 1.1); pos.set(tar.x + Math.sin(th) * Math.cos(y) * R, tar.y + Math.sin(y) * R, tar.z + Math.cos(th) * Math.cos(y) * R) }
     cam.position.copy(pos); cam.lookAt(tar); cam.rotateZ(lerp(A.roll ?? 0, B.roll ?? 0, e)); U.uHz.value.x = lerp(A.hz ?? 0.008, B.hz ?? 0.008, e); const fv = lerp(A.fov, B.fov, e), hf = lerp(A.hf, B.hf, e), D = Math.PI / 180; cam.fov = Math.max(fv, 2 * Math.atan(Math.tan(hf * D / 2) / o.aspect) / D); cam.aspect = o.aspect
     const { w, h } = this.eng; if (o.shiftX || o.shiftY) cam.setViewOffset(w, h, Math.round(-o.shiftX * w), Math.round(-o.shiftY * h), w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); (this.motes.material as THREE.ShaderMaterial).uniforms.uSz.value = h
-    const look = tar.clone().sub(pos).normalize(); for (const q of [this.rex.root, ...this.raptors.map(r => r.root), ...this.karts.map(k => k.k.root), ...this.show.karts.map(k => k.root)]) if (q.visible) { const d = q.position.clone().sub(pos), l = d.length(); if (l > 62 || (l > 14 && d.dot(look) < -2)) q.visible = false }
-    this.focus = lerp(A.focus, B.focus, e); this.expo = lerp(A.ex ?? 0.62, B.ex ?? 0.62, e); const aimAt = p > 1.6 && p < 2.6 ? at(p < 2 ? 22 : FIN).p : p > GAMES - 0.5 ? at(p < LAST ? HOP : PARK).p : p > SHOW - 0.5 ? at(A0 - 1).p : tar.clone().lerp(this.karts[0].k.root.position, p > 1 && p <= 1.6 ? 0 : 0.35); this.eng.aim(aimAt, n.half)
+    const look = tar.clone().sub(pos).normalize(); for (const q of [this.rex.root, ...this.raptors.map(r => r.root), ...this.karts.map(k => k.k.root), ...this.show.karts.map(k => k.root), this.show.tops.root]) if (q.visible) { const d = q.position.clone().sub(pos), l = d.length(); if (l > 62 || (l > 14 && d.dot(look) < -2)) q.visible = false }
+    this.focus = lerp(A.focus, B.focus, e); this.expo = lerp(A.ex ?? 0.62, B.ex ?? 0.62, e); const aimAt = p > 1.6 && p < 2.6 ? at(p < 2 ? 22 : FIN).p : p > GAMES - 0.5 ? at(p === PLAY ? PARK : HOP).p : p > SHOW - 0.5 ? at(A0 - 1).p : tar.clone().lerp(this.karts[0].k.root.position, p > 1 && p <= 1.6 ? 0 : 0.35); this.eng.aim(aimAt, n.half)
   }
   private finish: THREE.Object3D[] = []; s1 = 0; sr = 0
   /** Loads the lighter karts for the back of the grid the first time someone opens the booking page. */

@@ -5,16 +5,17 @@ import { visit, type Page } from '../lib/router'
 import { calm, world } from '../world/store'
 import { EMAIL, LINK, PHONE, PLACES, TEL } from '../data'
 import { pic } from '../lib/file'
+import { ask } from '../world/start'
 import { status } from '../lib/time'
 import { KART, REX } from '../lib-sil'
 import { BookLink, cx, Icon, Logo } from './kit'
 const NAV: [string, Page][] = [['Racing', 'race'], ['Rides', 'rides'], ['Games', 'games'], ['Parties', 'parties'], ['Locations', 'visit']]
 /** Loading: the T. rex chases the kart across a road, and the kart's position is the real progress. */
 function Loading() {
-  const [gone, setGone] = useState(world.ready), run = useRef<HTMLDivElement>(null), num = useRef<HTMLSpanElement>(null)
+  const [gone, setGone] = useState(world.ready || world.flat), run = useRef<HTMLDivElement>(null), num = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     const v = { n: 0 }, paint = () => { if (run.current) run.current.style.left = `calc(${v.n}% - ${v.n * 0.9}px)`; if (num.current) num.current.textContent = Math.round(v.n) + '%' }
-    const sync = () => { anime.remove(v); anime({ targets: v, n: world.ready ? 100 : Math.max(v.n, world.pct * 0.97), duration: world.ready ? 420 : 600, easing: 'easeOutQuad', update: paint, complete: () => { if (world.ready) setGone(true) } }) }
+    const sync = () => { if (world.flat) { setGone(true); return } anime.remove(v); anime({ targets: v, n: world.ready ? 100 : Math.max(v.n, world.pct * 0.97), duration: world.ready ? 420 : 600, easing: 'easeOutQuad', update: paint, complete: () => { if (world.ready) setGone(true) } }) }
     sync(); const off = world.on(sync)
     const bob = calm || !run.current ? null : anime({ targets: run.current.querySelectorAll('svg'), translateY: [0, -5], rotate: [0, -1.5], duration: 150, direction: 'alternate', loop: true, easing: 'easeInOutSine', delay: (_: unknown, i: number) => i * 70 })
     return () => { off(); bob?.pause() }
@@ -46,8 +47,8 @@ function Menu({ page }: { page: Page }) {
   )
 }
 export function Header({ page }: { page: Page }) {
-  const [, tick] = useState(0), solid = useSolid(page); useEffect(() => world.on(() => tick(n => n + 1)), [])
-  const hide = page === 'home' && world.stage === 0 && !world.failed && !solid
+  const [, tick] = useState(0), solid = useSolid(page), tall = useTall(); useEffect(() => world.on(() => tick(n => n + 1)), [])
+  const hide = page === 'home' && world.stage === 0 && (!world.flat || tall) && !solid
   return (
     <>
       <Loading />
@@ -61,12 +62,25 @@ export function Header({ page }: { page: Page }) {
           </div>
         </div>
       </header>
-      {world.failed && <Still />}
+      {world.flat && <Still tall={tall} />}
     </>
   )
 }
-/** Without WebGL, each moment falls back to a picture of itself. */
-function Still() { const [note, setNote] = useState(true); useEffect(() => { const t = setTimeout(() => setNote(false), 9000); return () => clearTimeout(t) }, []); return <><div className="fixed inset-0 z-[1] bg-cover bg-center max-sm:bg-[position:64%_50%]" style={{ backgroundImage: `url(${pic(`img/s${world.stage}.jpg`)})` }} aria-hidden="true" />{note && <p data-solid role="status" className="fixed bottom-3 left-1/2 z-50 w-max max-w-[90%] -translate-x-1/2 rounded-[3px] bg-ink/90 px-3 py-1.5 text-center text-[14px]">3D could not load, so these are still images.</p>}</> }
+/** Taller than wide: the same limit the 3D view uses to place the name. */
+const TALL = matchMedia('(max-aspect-ratio: 21/20)')
+function useTall() { const [v, set] = useState(TALL.matches); useEffect(() => { const on = () => set(TALL.matches); TALL.addEventListener('change', on); return () => TALL.removeEventListener('change', on) }, []); return v }
+/** The simple version: a picture of each moment, shown while the 3D is on its way or instead of it. The old picture stays until the next one has arrived. */
+function Still({ tall }: { tall: boolean }) {
+  const want = pic(tall ? `img/p${world.stage}.webp` : `img/s${world.stage}.jpg`), [src, setSrc] = useState('')
+  useEffect(() => { let on = true; const im = new Image(); im.onload = () => { if (on) setSrc(want) }; im.src = want; return () => { on = false } }, [want])
+  return <div className={cx('fixed inset-0 z-[1] bg-ground bg-cover', tall ? 'bg-top' : 'bg-center')} style={{ backgroundImage: src ? `url(${src})` : undefined }} aria-hidden="true" />
+}
+/** For anyone who was given pictures and wants the 3D anyway. */
+function Load3D() {
+  const [, tick] = useState(0), [on, setOn] = useState(false); useEffect(() => world.on(() => tick(n => n + 1)), [])
+  if (!world.flat || world.why === 'none' || (world.run && !on)) return null
+  return <p className="mt-10">{world.run ? <span role="status" className="btn line sm tabular-nums">Loading 3D {world.pct}%</span> : <button type="button" className="btn line sm" onClick={() => { setOn(true); ask() }}>Load 3D</button>}</p>
+}
 /** Footer links: plain text for a mouse, with a finger-sized area on touch screens. */
 const TAP = 'inline-block hover:underline pointer-coarse:py-2.5'
 export function Footer({ page }: { page: Page }) {
@@ -79,6 +93,7 @@ export function Footer({ page }: { page: Page }) {
           {page !== 'visit' && PLACES.map((p, i) => <div key={p.city}><h2 className="!font-sans !text-[17px] !font-[700] !leading-[1.3] !tracking-normal !normal-case" style={{ fontStretch: '100%' }}>{p.city}</h2><address className="mt-2 not-italic">{p.name}<br />{p.lines[0]}<br />{p.lines[1]}</address><p className="mt-2">{status(i).text}</p><a className="link mt-2 inline-block pointer-coarse:mt-0 pointer-coarse:py-2.5" href={p.map}>Directions</a></div>)}
           <ul className={cx('grid content-start gap-2 max-sm:grid-cols-2 pointer-coarse:gap-y-0', page === 'visit' && 'gap-x-10 sm:grid-cols-2')}>{NAV.map(([l, id]) => <li key={id}><a className={TAP} href={'#' + id}>{l}</a></li>)}<li><a className={TAP} href={LINK.book} target="_blank" rel="noopener">Book now</a></li><li><a className={TAP} href={LINK.waiver}>Waiver</a></li><li><a className={TAP} href={LINK.loyalty}>Loyalty rewards</a></li></ul>
         </div>
+        <Load3D />
         <p className="mt-14 text-[14px] text-paper/70">Concept site, not affiliated with Jurassic Karts.</p>
       </div>
     </footer>

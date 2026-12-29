@@ -1,6 +1,8 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { usePage } from './lib/router'
+import './world/start'
+import { world } from './world/store'
 import { paintVars } from './ui/kit'
 import { Footer, Header } from './ui/Shell'
 import Home from './pages/Home'
@@ -12,11 +14,12 @@ import Parties from './pages/Parties'
 const World = lazy(() => import('./World'))
 const VIEWS = { home: Home, race: Race, rides: Rides, games: Games, visit: Visit, parties: Parties }
 export default function App() {
-  const page = usePage(), View = VIEWS[page]
+  const page = usePage(), View = VIEWS[page], [run, setRun] = useState(world.run)
+  useEffect(() => world.on(() => setRun(world.run)), [])
   useEffect(() => { const t = setTimeout(() => ScrollTrigger.refresh(), 500); return () => clearTimeout(t) }, [page])
   return (
     <div style={paintVars}>
-      <Suspense fallback={null}><World /></Suspense>
+      {run > 0 && <Suspense fallback={null}><World key={run} /></Suspense>}
       <Header page={page} />
       <main key={page} className="relative z-10"><View /></main>
       <Footer page={page} />

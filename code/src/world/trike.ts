@@ -27,17 +27,20 @@ export function dye(g: THREE.BufferGeometry, p: Paint, keepIndex = false) {
   const o = keepIndex || !g.index ? g : g.toNonIndexed(), n = o.attributes.position.count, a = new Uint8Array(n * 4), b = new Uint8Array(n * 4), [r, gr, bl] = lin(p); for (let i = 0; i < n; i++) { a.set([r, gr, bl, Math.round((p.rough ?? 0.5) * 255)], i * 4); b.set([255, Math.round((p.metal ?? 0) * 255), 0, 0], i * 4) }
   for (const k of Object.keys(o.attributes)) if (k !== 'position' && k !== 'normal') o.deleteAttribute(k); o.setAttribute('pc', new THREE.Uint8BufferAttribute(a, 4, true)); o.setAttribute('px', new THREE.Uint8BufferAttribute(b, 4, true)); return o
 }
-/** Turns the body into triangles: one point in every small cell that the surface passes through, joined to its neighbours. */
-function shell(h: number) {
-  const lo: P3 = [-0.72, 0.09, -0.46], n = [Math.ceil(1.62 / h), Math.ceil(0.68 / h), Math.ceil(0.92 / h)], X = n[0] + 1, Y = n[1] + 1, at = (i: number, j: number, k: number) => i + X * (j + Y * k), v = new Float32Array(X * Y * (n[2] + 1)), id = new Int32Array(v.length).fill(-1), pos: number[] = [], ix: number[] = []
-  for (let k = 0; k <= n[2]; k++) for (let j = 0; j <= n[1]; j++) for (let i = 0; i <= n[0]; i++) v[at(i, j, k)] = body(lo[0] + i * h, lo[1] + j * h, lo[2] + k * h)
+/** Turns a shape, given as the distance to its surface, into triangles: one point in every small cell that the surface passes through, joined to its neighbours. `even`: both sides are the same, so only one needs working out. */
+export function skinOver(body: (x: number, y: number, z: number) => number, lo: P3, n: number[], h: number, even = false) {
+  if (even) lo = [lo[0], lo[1], (-n[2] * h) / 2]; const X = n[0] + 1, Y = n[1] + 1, at = (i: number, j: number, k: number) => i + X * (j + Y * k), v = new Float32Array(X * Y * (n[2] + 1)), id = new Int32Array(v.length).fill(-1), pos: number[] = [], ix: number[] = []
+  for (let k = 0; k <= n[2]; k++) for (let j = 0; j <= n[1]; j++) for (let i = 0; i <= n[0]; i++) v[at(i, j, k)] = even && k > n[2] / 2 ? v[at(i, j, n[2] - k)] : body(lo[0] + i * h, lo[1] + j * h, lo[2] + k * h)
   const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]
   for (let k = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++) {
     const c = [0, 1, 2, 3, 4, 5, 6, 7].map(q => v[at(i + (q & 1), j + ((q >> 1) & 1), k + (q >> 2))]); let x = 0, y = 0, z = 0, m = 0
     for (const [a, b] of E) if (c[a] < 0 !== c[b] < 0) { const t = c[a] / (c[a] - c[b]); x += (a & 1) + ((b & 1) - (a & 1)) * t; y += ((a >> 1) & 1) + (((b >> 1) & 1) - ((a >> 1) & 1)) * t; z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; m++ }
     if (m) { id[at(i, j, k)] = pos.length / 3; pos.push(lo[0] + (i + x / m) * h, lo[1] + (j + y / m) * h, lo[2] + (k + z / m) * h) } }
   const S = [1, X, X * Y]; for (let k = 1; k < n[2]; k++) for (let j = 1; j < n[1]; j++) for (let i = 1; i < n[0]; i++) { const o = at(i, j, k); for (let a = 0; a < 3; a++) { const s0 = v[o] < 0, s1 = v[o + S[a]] < 0; if (s0 === s1) continue; const u = S[(a + 1) % 3], w = S[(a + 2) % 3], q = [id[o], id[o - u], id[o - u - w], id[o - w]]; if (q.some(r => r < 0)) continue; if (s0) ix.push(q[0], q[1], q[2], q[0], q[2], q[3]); else ix.push(q[0], q[2], q[1], q[0], q[3], q[2]) } }
-  const g = new THREE.BufferGeometry(), N = pos.length / 3, nr = new Float32Array(N * 3); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); dye(g, TEAL, true)
+  return { pos, ix }
+}
+function shell(h: number) {
+  const { pos, ix } = skinOver(body, [-0.72, 0.09, -0.46], [Math.ceil(1.62 / h), Math.ceil(0.68 / h), Math.ceil(0.92 / h)], h), g = new THREE.BufferGeometry(), N = pos.length / 3, nr = new Float32Array(N * 3); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); dye(g, TEAL, true)
   const pc = g.attributes.pc.array as Uint8Array, px = g.attributes.px.array as Uint8Array
   for (let i = 0; i < N; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], q = slope(x, y, z); q.toArray(nr, i * 3); let ao = 1; for (const [r, w] of [[0.03, 5], [0.08, 2.6], [0.17, 1.2]]) ao -= Math.max(0, r - body(x + q.x * r, y + q.y * r, z + q.z * r)) * w; px[i * 4] = 255 * Math.max(0.25, Math.min(1, ao))
     const f = Math.sin(i * 12.9898) * 43758.5453, r = f - Math.floor(f), k = r > 0.955 ? 1.4 : r < 0.06 ? 0.68 : 1; for (let c = 0; c < 3; c++) pc[i * 4 + c] = Math.min(255, pc[i * 4 + c] * k) } // flecks, like the real moulded plastic
