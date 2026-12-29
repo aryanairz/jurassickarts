@@ -3,14 +3,16 @@ export const PHONE = '(956) 655-9178', TEL = 'tel:+19566559178', EMAIL = 'lasert
 export const LINK = { book: 'https://bookeo.com/jurassickarts', waiver: 'https://form.jotform.com/251255868478169', loyalty: 'https://app.squareup.com/loyalty/NQ3FB4VDT1MBF', site: 'https://jurassickarts.com', insta: 'https://www.instagram.com/national_laser_tag_and_games/' }
 /** Read off the price board at La Plaza Mall, October 2026. */
 export const PRICES = [{ min: 5, usd: 15 }, { min: 10, usd: 20 }, { min: 15, usd: 25 }] as const
-/** What to know before a race: one plain fact per line. */
+/** What to know before a race, and before a party: one plain fact per line. */
 export const INFO: [string, string][] = [
-  ['Waiver', 'Every racer signs one online. A parent or guardian signs for anyone under 18.'],
   ['Arrival', 'Get to the track 15 minutes before your race.'],
-  ['Helmets', 'Put on a helmet cover first, then a helmet.'],
-  ['Drift bar', 'Pull it to slide the back of the kart through a corner.'],
-  ['Stopping', 'The karts have no brake. Turn the steering wheel to stop.'],
-  ['Bumping', 'Not allowed.'],
+  ['Karts', 'Toddler, kid and adult sizes. Kid and adult karts are the same price. Ask at the track about toddler karts.'],
+  ['Rules', 'Wear a helmet. No bumping. The karts have no brake, so turn the steering wheel to stop.'],
+]
+export const PARTY: [string, string][] = [
+  ['Games', 'Laser tag, virtual reality, arcade, shooting gallery, bungee trampoline and flash pads.'],
+  ['Food', 'Pizza, Dippin’ Dots and popcorn.'],
+  ['Price', 'Depends on the location and what you add. The track confirms it when you book.'],
 ]
 type Hours = [open: number, close: number]
 const t = (h: number) => h * 60, week = (sun: Hours, mon: Hours, fri: Hours): Hours[] => [sun, mon, mon, mon, mon, fri, fri]

@@ -5,10 +5,10 @@ import { visit, type Page } from '../lib/router'
 import { calm, world } from '../world/store'
 import { EMAIL, LINK, PHONE, PLACES, TEL } from '../data'
 import { pic } from '../lib/file'
-import { useBooking } from '../lib/booking'
+import { edit, useBooking } from '../lib/booking'
 import { clock, nearDay, status } from '../lib/time'
 import { KART, REX } from '../lib-sil'
-import { cx, Icon, Leaves, Logo } from './kit'
+import { cx, Icon, Logo } from './kit'
 const NAV: [string, Page][] = [['Racing', 'race'], ['Parties', 'parties'], ['Locations', 'visit']]
 /** Loading: the T. rex chases the kart across a road, and the kart's position is the real progress. */
 function Loading() {
@@ -58,7 +58,7 @@ export function Header({ page }: { page: Page }) {
           <div className="flex shrink-0 items-center gap-2 sm:gap-4 lg:gap-8">
             <nav aria-label="Pages" className={cx('pointer-events-auto hidden items-center gap-8 text-[16px] font-[600] lg:flex', !solid && 'shade')}>{NAV.map(([l, id]) => <a key={id} href={'#' + id} aria-current={page === id ? 'page' : undefined} className={cx('py-2 underline-offset-[7px] hover:underline', page === id && 'underline decoration-orange decoration-2')}>{l}</a>)}</nav>
             {pass && page !== 'book' && <a href="#book" className="btn alt sm pointer-events-auto max-[1199px]:!hidden">Your {pass.kind}: {nearDay(pass.day!)}, {clock(pass.time!)}</a>}
-            {page !== 'book' && <a href="#book" className="btn sm pointer-events-auto">Book<span className="max-sm:hidden">&nbsp;a race</span></a>}
+            {page !== 'book' && <a href="#book" onClick={() => edit({ kind: page === 'parties' ? 'party' : 'race' })} className="btn sm pointer-events-auto">Book<span className="max-sm:hidden">&nbsp;a {page === 'parties' ? 'party' : 'race'}</span></a>}
             <Menu page={page} />
           </div>
         </div>
@@ -72,9 +72,8 @@ function Still() { const [note, setNote] = useState(true); useEffect(() => { con
 export function Footer({ page }: { page: Page }) {
   return (
     <footer data-solid className="solid relative z-10 text-[16px]">
-      {(page === 'race' || page === 'parties') && <Leaves color="var(--ground)" />}
       <div className="wide pb-8 pt-14">
-        <div className={cx('grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_.7fr]', page === 'visit' && 'border-t pt-14')}>
+        <div className={cx('grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_.7fr]', page !== 'home' && page !== 'book' && 'border-t pt-14')}>
           <div><a href="#home" aria-label="Jurassic Karts, home" className="inline-block"><Logo size={52} className="h-[24px]" /></a>
             <p className="mt-5 grid justify-items-start gap-1"><a className="text-[20px] font-[700] hover:underline" href={TEL}>{PHONE}</a><a className="hover:underline" href={'mailto:' + EMAIL}>{EMAIL}</a><a className="hover:underline" href={LINK.insta}>Instagram</a></p></div>
           {PLACES.map((p, i) => <div key={p.city}><h2 className="!font-sans !text-[17px] !font-[700] !leading-[1.3] !tracking-normal !normal-case" style={{ fontStretch: '100%' }}>{p.city}</h2><address className="mt-2 not-italic">{p.name}<br />{p.lines[0]}<br />{p.lines[1]}</address><p className="mt-2">{status(i).text}</p><a className="link mt-2 inline-block" href={p.map}>Directions</a></div>)}

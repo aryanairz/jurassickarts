@@ -9,7 +9,7 @@ export default function Visit() {
   return (
     <>
       <Hero short stage={4} off={[0.10, -0.05, -0.16]} lines={['Locations']} text={<>Both tracks are indoors. Call <a className="link pointer-events-auto whitespace-nowrap font-[700]" href={TEL}>{PHONE}</a> with any questions.</>} />
-      <Solid below={false}>
+      <Solid>
         <div className="grid gap-x-16 gap-y-20 lg:grid-cols-2">{PLACES.map((p, i) => (
           <article key={p.city} id={'at-' + p.city} className="flex flex-col">
             <H2 lines={[p.city]} />

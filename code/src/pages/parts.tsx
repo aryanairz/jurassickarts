@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { LINK } from '../data'
 import { world } from '../world/store'
 import { cx, Drift, Leaves } from '../ui/kit'
 type Off = [number, number, number]
@@ -22,15 +23,17 @@ export function View({ stage, off, bar, size, className, children, label }: Pane
 export const Fade = () => <div className="pointer-events-none absolute -inset-x-px inset-y-0 bg-[linear-gradient(to_top,rgb(12_16_8/.88),rgb(12_16_8/.46)_32%,transparent_62%)]" />
 export const H2 = ({ lines, className }: { lines: string[]; className?: string }) => <Drift lines={lines} className={cx('text-[clamp(48px,7vw,116px)]', className)} />
 /** Page opener: the title over the live scene. */
-export function Hero({ lines, text, children, aside, short, ...pane }: Pane & { lines: string[]; text?: ReactNode; children?: ReactNode; aside?: ReactNode; short?: boolean }) {
+export function Hero({ lines, text, children, short, ...pane }: Pane & { lines: string[]; text?: ReactNode; children?: ReactNode; short?: boolean }) {
   return (
     <View {...pane} className={cx('flex items-end', short ? 'min-h-[80svh]' : 'min-h-[100svh]')}>
-      <Fade /><div className="pointer-events-none absolute inset-x-0 top-0 h-[170px] bg-[linear-gradient(to_bottom,rgb(12_16_8/.6),transparent)]" />
-      <div className="wide pointer-events-none relative grid gap-8 pb-[clamp(96px,11vw,170px)] pt-40 lg:grid-cols-[1.15fr_.85fr] lg:items-end"><div><Drift as="h1" lines={lines} className="cast text-[clamp(48px,15.8vw,60px)] sm:text-[clamp(60px,9.6vw,164px)] !leading-[.94]" />{text && <div className="shade mt-5 max-w-[46ch] text-[clamp(18px,1.4vw,21px)] font-[500] leading-[1.5]">{text}</div>}{children && <div className="pointer-events-auto mt-7">{children}</div>}</div>{aside && <div className="pointer-events-auto">{aside}</div>}</div>
+      <Fade /><div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(12_16_8/.55),transparent_46%)] max-sm:hidden" /><div className="pointer-events-none absolute inset-x-0 top-0 h-[170px] bg-[linear-gradient(to_bottom,rgb(12_16_8/.6),transparent)]" />
+      <div className="wide pointer-events-none relative pb-[clamp(96px,11vw,170px)] pt-40"><Drift as="h1" lines={lines} className="cast text-[clamp(48px,15.8vw,60px)] sm:text-[clamp(60px,9.6vw,164px)] !leading-[.94]" />{text && <div className="shade mt-5 max-w-[46ch] text-[clamp(18px,1.4vw,21px)] font-[500] leading-[1.5]">{text}</div>}{children && <div className="pointer-events-auto mt-7">{children}</div>}</div>
     </View>
   )
 }
-/** A scene in the middle of a page, with a heading and something to do. */
-export const Scene = ({ lines, text, children, label, ...pane }: Pane & { lines: string[]; text?: ReactNode; children?: ReactNode; label: string }) => <View {...pane} label={label} className="flex min-h-[100svh] items-end"><Fade /><div className="wide pointer-events-none relative pb-[clamp(96px,11vw,170px)] pt-32"><Drift lines={lines} className="cast text-[clamp(52px,8.2vw,140px)] !leading-[.94]" />{text && <p className="shade mt-5 max-w-[46ch] text-[clamp(18px,1.4vw,21px)] font-[500] leading-[1.5]">{text}</p>}<div className="pointer-events-auto mt-7">{children}</div></div></View>
-/** A solid part of the page. Plants grow over the edges it shares with a scene above and below. */
-export const Solid = ({ children, below = true }: { children: ReactNode; below?: boolean }) => <section data-solid className="solid relative z-10"><Leaves color="var(--ground)" />{below && <Leaves color="var(--ground)" down flip />}<div className={cx('wide relative pt-[clamp(56px,7vw,112px)]', below ? 'pb-[clamp(56px,7vw,112px)]' : 'pb-[clamp(36px,3.5vw,56px)]')}>{children}</div></section>
+/** The solid part of a page, under its scene. Plants grow over the edge between them. */
+export const Solid = ({ children }: { children: ReactNode }) => <section data-solid className="solid relative z-10"><Leaves color="var(--ground)" /><div className="wide relative pb-[clamp(36px,3.5vw,56px)] pt-[clamp(56px,7vw,112px)]">{children}</div></section>
+type Row = [string, ReactNode]
+export const WAIVER: Row = ['Waiver', <>Every racer signs one online. A parent or guardian signs for anyone under 18. <a className="link whitespace-nowrap font-[700]" href={LINK.waiver}>Sign the waiver</a></>]
+/** A heading and a short table of plain facts. */
+export const Facts = ({ lines, rows }: { lines: string[]; rows: Row[] }) => <Solid><div className="grid gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16"><H2 lines={lines} /><dl className="border-b">{rows.map(([a, b]) => <div key={a} className="grid gap-x-6 gap-y-1 border-t py-5 sm:grid-cols-[110px_1fr]"><dt className="text-[19px] font-[700]">{a}</dt><dd className="text-[18px]">{b}</dd></div>)}</dl></div></Solid>

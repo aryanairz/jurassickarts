@@ -15,7 +15,7 @@ export const Diamond = ({ size = 44 }: { size?: number }) => <span className="re
 /** Diamond and name together. The letters' middle is below the middle of their box (the dot of the i), so they are lifted to sit level with the sign. */
 export const Logo = ({ size = 48, className }: { size?: number; className?: string }) => <span className="flex shrink-0 items-center" style={{ gap: size * 0.24 }}><Diamond size={size} /><Mark className={cx('-translate-y-[9%] text-paper', className)} /></span>
 /** Plants along the top of a solid section, cut from our own 3D ferns and palms. */
-export const Leaves = ({ color, flip, down }: { color: string; flip?: boolean; down?: boolean }) => <span aria-hidden="true" className="pointer-events-none absolute -inset-x-px block h-[clamp(64px,7.4vw,118px)]" style={{ background: color, [down ? 'top' : 'bottom']: 'calc(100% - 3px)', transform: `${flip ? 'scaleX(-1)' : ''} ${down ? 'scaleY(-1)' : ''}`, WebkitMask: 'var(--leaf) 50% 100% / auto 100% repeat-x', mask: 'var(--leaf) 50% 100% / auto 100% repeat-x' }} />
+export const Leaves = ({ color }: { color: string }) => <span aria-hidden="true" className="pointer-events-none absolute -inset-x-px block h-[clamp(64px,7.4vw,118px)]" style={{ background: color, bottom: 'calc(100% - 3px)', WebkitMask: 'var(--leaf) 50% 100% / auto 100% repeat-x', mask: 'var(--leaf) 50% 100% / auto 100% repeat-x' }} />
 /** Plus and minus, for counting people. */
 export function Count({ value, min = 0, max = 99, label, onChange }: { value: number; min?: number; max?: number; label: string; onChange: (n: number) => void }) {
   return (
