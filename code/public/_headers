@@ -1,0 +1,24 @@
+# For Netlify: how long a browser may keep each file, so a second visit starts at once.
+# data/content.json is left out on purpose: the words are always fetched fresh.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/tex/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/data/flora.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/data/kart-lo.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/data/kart.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/data/long.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/data/props.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/data/raptor.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/data/rex.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/data/rider.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000

@@ -3,7 +3,7 @@ import { CLOSE, FAR, GAMES, GRID, LAST, Race, SHOW } from './world/race'
 import { U } from './world/env'
 import { Title } from './world/title'
 import { calm, world } from './world/store'
-import { PATIENCE, quit, trying } from './world/start'
+import { dropped, LIMIT, meanwhile, PATIENCE, phone, quit, trying } from './world/start'
 import { meter } from './lib/file'
 import * as THREE from 'three'
 const LABEL = ['A kart racing towards you with a T. rex right behind it', 'The T. rex leaning over the kart it is chasing', 'Three long-necked dinosaurs in a misty valley', 'Two karts under the finish sign with the T. rex standing behind', 'Karts lined up at the start line, with the T. rex waiting behind them', 'A kart sliding sideways through a hairpin', 'The T. rex kart, with the T. rex standing behind it', 'The Velociraptor kart, with three raptors around it', 'The Triceratops kart, with a real Triceratops behind it', 'A raptor doing flips on a bungee trampoline while the T. rex watches', 'Three raptors taking turns on a playground slide', 'Two raptors playing laser tag while the T. rex hides behind a small crate', 'Two raptors and the T. rex wearing virtual reality headsets', 'Raptors at a claw machine and arcade games while the T. rex watches', 'Three raptors shooting at meteor targets', 'Three raptors jumping on pads that light up']
@@ -35,12 +35,12 @@ export default function World() {
     let moved = 0; const scrolled = () => { moved = performance.now() }; addEventListener('scroll', scrolled, { passive: true })
     ;(async () => {
       let phase: 'slow' | 'weak' = 'slow', work = 0, from = 0
-      // how long the download will take at the speed so far: past the limit, stop it
-      const need = weak ? 6.9e6 : 9.1e6, had = meter.got; let wait = 0; const watch = setInterval(() => { if (document.hidden) return; wait += 0.4; if ((wait >= 2.4 && (wait * need) / Math.max(1, meter.got - had) > PATIENCE) || wait > PATIENCE + 2) quit('slow') }, 400)
+      // how long the download will take at the speed so far. Slow: show pictures and carry on. Hopeless, judged over a longer stretch: stop it.
+      const need = weak ? 6.9e6 : 9.1e6, had = meter.got; let wait = 0; const watch = setInterval(() => { if (document.hidden) return; wait += 0.4; const all = (wait * need) / Math.max(1, meter.got - had); if (wait >= 2.4 && all > PATIENCE) meanwhile(); if ((wait > 15 && all > LIMIT) || wait > LIMIT) quit('slow') }, 400)
       try {
         await Promise.all([document.fonts.load('900 100px "Anybody Variable"').catch(() => {}), race.load((d, a) => { world.pct = Math.round((d / a) * 70); world.emit() }, halt.signal)]); clearInterval(watch); if (dead) return; phase = 'weak'
         // a pause between steps; while someone is already reading the page, wait until they stop scrolling. Too much work in total means a weak device.
-        const nap = async () => { work += performance.now() - from; if (work > 10000 && quit('weak', { keep: true })) return; await new Promise(r => setTimeout(r, world.flat ? 30 : 0)); for (let i = 0; i < 20 && world.flat && performance.now() - moved < 250; i++) await new Promise(r => setTimeout(r, 100)); from = performance.now() }; let k = 0; from = performance.now()
+        const nap = async () => { work += performance.now() - from; if (work > (phone ? 10000 : 25000) && quit('weak', { keep: true })) return; await new Promise(r => setTimeout(r, world.flat ? 30 : 0)); for (let i = 0; i < 20 && world.flat && performance.now() - moved < 250; i++) await new Promise(r => setTimeout(r, 100)); from = performance.now() }; let k = 0; from = performance.now()
         for (const _ of race.build()) { if (dead) return; world.pct = 70 + Math.min(16, ++k * 2); world.emit(); await nap() }
         size(); await eng.r.compileAsync(eng.scene, eng.cam).catch(() => {}); from = performance.now()
         // look at every moment once while the loading screen is up, so nothing stutters later
@@ -65,8 +65,8 @@ export default function World() {
         const avg = slow / n; slow = n = 0; if (avg <= 0.027) ref = dull = 0
         else if (!capped) {
           if (gap === 1) { probe = 7; return }
-          // under 8 frames a second, or under 20 with nothing left to turn down: pictures are better
-          if (avg > 0.12 || (settled && avg > 0.05)) { if ((avg > 0.12 || ++bad === 2) && quit('weak', { keep: true })) return } else bad = 0
+          // under 8 frames a second, or under 20 (15 on a computer) with nothing left to turn down: pictures are better. A computer has to stay that slow for a while, because it may only be busy for a moment.
+          if (avg > 0.12 || (settled && avg > (phone ? 0.05 : 0.067))) { if (++bad >= (phone ? (avg > 0.12 ? 1 : 2) : 4) && quit('weak', { keep: true })) return } else bad = 0
           if (!settled && (!ref || avg < ref * 0.93)) { ref = avg; good = dpr; dull = 0 } else if (!settled && ++dull === 2) { settled = true; if (dpr !== good) { dpr = good; size() } }
           if (!settled) { n = -5; if (dpr > 1.01) { dpr = Math.max(1, dpr - 0.25); size() } else if (eng.dry()) size(); else if (dpr > 0.85) { dpr = 0.85; size() } else if (eng.samples) { eng.drop(); size() } else if (dpr > 0.7) { dpr = 0.7; size() } else settled = true }
         }
@@ -81,7 +81,7 @@ export default function World() {
       look.az += look.va; look.el += look.ve; look.va *= 0.88; look.ve *= 0.88; const games = world.p > GAMES - 0.5, show = world.p > SHOW - 0.5 && !games, near = Math.abs(world.p - Math.round(world.p)); if (show) { if (near > 0.3) spin = 0; else if (!calm || down) spin += look.va * 2.2 + (down || calm ? 0 : dt * 0.42 * (1 - near / 0.3)); look.az = 0 } const far = Math.round(world.p) === FAR, line = Math.round(world.p) === GRID, lim = far ? 0.2 : line ? 0.32 : games ? 0.4 : 0.6; look.az = Math.max(-lim, Math.min(lim, look.az)); look.el = Math.max(far ? -0.05 : line ? -0.1 : -0.14, Math.min(far ? 0.07 : line ? 0.12 : 0.34, look.el)); if (v > 0.05) { look.az *= 0.92; look.el *= 0.92 }
       rest = !show && !games && !back && still > 0.6 && !down && Math.abs(look.va) + Math.abs(look.ve) < 0.0004; frame(world.p, calm ? 0 : Math.max(0, vel - 0.5) * 0.2, calm ? 1 : 1 - Math.exp(-dt * 6))
     }
-    const lost = (e: Event) => { e.preventDefault(); if (!dead) quit('weak', { broke: true }) }; cv.addEventListener('webglcontextlost', lost)
+    const lost = (e: Event) => { e.preventDefault(); if (!dead) dropped() }; cv.addEventListener('webglcontextlost', lost)
     ;(window as any).__karts = { race, eng, frame, world, THREE, still: () => { tin = 1; snap = true; fdt = 9; frame(world.tp, 0) }, stats: () => ({ calls: eng.info[0], triangles: eng.info[1], dpr, samples: eng.samples }) }
     return () => { dead = true; halt.abort(); off(); removeEventListener('pagehide', off); document.removeEventListener('visibilitychange', away); removeEventListener('scroll', scrolled); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerdown', pd); removeEventListener('pointermove', pm); removeEventListener('pointerup', pu); removeEventListener('pointercancel', pu); removeEventListener('keydown', kd); eng.dispose(); cv.remove() }
   }, [])
