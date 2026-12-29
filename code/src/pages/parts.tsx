@@ -49,7 +49,7 @@ export const Facts = ({ title, info, children }: { title: string; info: Info; ch
   <Solid>
     <H2 lines={[title]} className="!text-[clamp(48px,6vw,96px)]" />
     <section aria-label="Both locations" className="mt-10"><h3 className={NAME}>Both locations</h3><div className="mt-5"><Blocks list={info.both} className="sm:grid-cols-2 xl:grid-cols-4" /></div></section>
-    <div className={cx('mt-6 grid gap-6', info.places.length > 1 && 'md:grid-cols-2')}>{info.places.map(p => (
+    <div className={cx('mt-6 grid items-start gap-6', info.places.length > 1 && 'md:grid-cols-2')}>{info.places.map(p => (
       <section key={p.name} aria-label={p.name} className="rounded-[4px] bg-paper px-[clamp(20px,2.6vw,40px)] pt-[clamp(24px,2.6vw,36px)] text-ink"><h3 className={NAME}>{p.name}</h3><div className="mt-5"><Blocks list={p.list} className={info.places.length > 1 ? '' : 'sm:grid-cols-2'} /></div></section>))}</div>
     {children}
   </Solid>
