@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
-import { LINK } from '../data'
+import { go, SITE } from '../data'
+import type { Link } from '../content'
 import { calm, world } from '../world/store'
 import { pic } from '../lib/file'
 import { MARK } from '../lib/mark'
@@ -18,7 +19,9 @@ export const Logo = ({ size = 48, className }: { size?: number; className?: stri
 /** Plants along the top of a solid section, cut from our own 3D ferns and palms. */
 export const Leaves = ({ color }: { color: string }) => <span aria-hidden="true" className="pointer-events-none absolute -inset-x-px block h-[clamp(64px,7.4vw,118px)]" style={{ background: color, bottom: 'calc(100% - 3px)', WebkitMask: 'var(--leaf) 50% 100% / auto 100% repeat-x', mask: 'var(--leaf) 50% 100% / auto 100% repeat-x' }} />
 /** Booking happens on the track's own booking page, in a new tab. */
-export const BookLink = ({ children = 'Book now', className }: { children?: ReactNode; className?: string }) => <a className={cx('btn', className)} href={LINK.book} target="_blank" rel="noopener">{children}</a>
+export const BookLink = ({ children = SITE.bookLabel, className }: { children?: ReactNode; className?: string }) => <a className={cx('btn', className)} href={SITE.book} target="_blank" rel="noopener">{children}</a>
+/** A link from the content file. Booking opens in a new tab. A phone or email link without words shows the number or address. */
+export const Go = ({ link, className }: { link?: Link; className?: string }) => link?.to ? <a className={className} href={go(link.to)} {...(link.to === 'book' && { target: '_blank', rel: 'noopener' })}>{link.label || (link.to === 'phone' ? SITE.phone : link.to === 'email' ? SITE.email : 'Open')}</a> : null
 /** A small track map. The kart on it shows how far along the page you are, and each dot goes to that stop. */
 export function TrackMap({ stage, names, at, onGo, className }: { stage: number; names: string[]; /** where in the 3D world each stop is */ at: number[]; onGo: (k: number) => void; className?: string }) {
   const kart = useRef<SVGCircleElement>(null), gone = useRef<SVGPathElement>(null), along = (k: number) => 24 + (k / (names.length - 1)) * 262

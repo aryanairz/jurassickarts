@@ -17,6 +17,7 @@ function gpu(): '' | 'none' | 'weak' {
   } catch { return 'none' }
 }
 function judge(): typeof world.why {
+  if (/[?&]preview\b/.test(location.search)) return 'none' // the admin page's preview
   const g = gpu(); if (g === 'none') return g
   if (store('sessionStorage', TRY)) { store('sessionStorage', TRY, null); store('localStorage', WEAK, String(Date.now())) } // the page went down last time while the 3D was starting
   if (g || Date.now() - Number(store('localStorage', WEAK) || 0) < WEEK) return 'weak'

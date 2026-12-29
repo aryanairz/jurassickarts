@@ -1,4 +1,5 @@
 import { PLACES } from '../data'
+import type { Day } from '../content'
 /** Everything about time is worked out in the tracks' own time zone, wherever the visitor is. */
 const TZ = 'America/Chicago'
 export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -13,16 +14,20 @@ export function now(): { day: Ymd; min: number } {
 }
 /** 990 becomes "4:30 pm"; whole hours lose the zeros unless asked for. */
 export const clock = (m: number, full = false) => { const h = Math.floor(m / 60) % 24, k = m % 60; return `${h % 12 || 12}${k || full ? ':' + pad(k) : ''} ${h < 12 ? 'am' : 'pm'}` }
+const mins = (s: string) => +s.slice(0, 2) * 60 + +s.slice(3)
+/** Opening and closing in minutes since midnight, or null on a day it is closed. Closing at 00:00 means midnight. */
+const span = (d: Day): [number, number] | null => (d.closed ? null : [mins(d.open), mins(d.close) || 1440])
 /** Is this track open at this moment, going by its listed hours? */
 export function status(place: number) {
-  const n = now(), H = PLACES[place].hours, [o, c] = H[parts(n.day).wd]
-  if (n.min >= o && n.min < c) return { open: true, text: `Open until ${clock(c)}` }
-  if (n.min < o) return { open: false, text: `Closed, opens at ${clock(o)}` }
-  const t = plus(n.day, 1); return { open: false, text: `Closed, opens ${clock(H[parts(t).wd][0])} tomorrow` }
+  const n = now(), H = PLACES[place].hours.map(span), wd = parts(n.day).wd, today = H[wd]
+  if (today && n.min >= today[0] && n.min < today[1]) return { open: true, text: `Open until ${clock(today[1])}` }
+  if (today && n.min < today[0]) return { open: false, text: `Closed, opens at ${clock(today[0])}` }
+  for (let i = 1; i <= 7; i++) { const d = (wd + i) % 7, h = H[d]; if (h) return { open: false, text: `Closed, opens ${clock(h[0])} ${i === 1 ? 'tomorrow' : DAYS[d]}` } }
+  return { open: false, text: 'Closed' }
 }
 /** Weekly hours, with neighbouring days that match folded into one line. */
 export function week(place: number) {
-  const H = PLACES[place].hours, order = [1, 2, 3, 4, 5, 6, 0], out: { days: number[]; text: string }[] = []
-  for (const d of order) { const text = `${clock(H[d][0])} to ${clock(H[d][1])}`, l = out[out.length - 1]; if (l && l.text === text) l.days.push(d); else out.push({ days: [d], text }) }
+  const H = PLACES[place].hours.map(span), order = [1, 2, 3, 4, 5, 6, 0], out: { days: number[]; text: string }[] = []
+  for (const d of order) { const h = H[d], text = h ? `${clock(h[0])} to ${clock(h[1])}` : 'Closed', l = out[out.length - 1]; if (l && l.text === text) l.days.push(d); else out.push({ days: [d], text }) }
   return out.map(r => ({ ...r, label: r.days.length > 2 ? `${DAYS[r.days[0]]} to ${DAYS[r.days[r.days.length - 1]]}` : r.days.map(d => DAYS[d]).join(' and ') }))
 }

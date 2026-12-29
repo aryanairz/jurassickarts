@@ -1,0 +1,598 @@
+{
+  "site": {
+    "phone": "(956) 655-9178",
+    "email": "lasertagtexas@gmail.com",
+    "book": "https://bookeo.com/jurassickarts",
+    "bookLabel": "Book now",
+    "waiver": "https://form.jotform.com/251255868478169",
+    "loyalty": "https://app.squareup.com/loyalty/NQ3FB4VDT1MBF",
+    "socials": [
+      {
+        "label": "Facebook",
+        "to": "https://www.facebook.com/p/Jurassic-Karts-61576011726422/"
+      },
+      {
+        "label": "Instagram",
+        "to": "https://www.instagram.com/national_laser_tag_and_games/"
+      },
+      {
+        "label": "YouTube",
+        "to": "https://www.youtube.com/@nationallasertagandgames331"
+      },
+      {
+        "label": "TikTok",
+        "to": "https://www.tiktok.com/@nltag.com"
+      }
+    ],
+    "footer": [
+      {
+        "label": "Book now",
+        "to": "book"
+      },
+      {
+        "label": "Waiver",
+        "to": "waiver"
+      },
+      {
+        "label": "Loyalty rewards",
+        "to": "loyalty"
+      }
+    ],
+    "smallPrint": "Concept site, not affiliated with Jurassic Karts."
+  },
+  "menu": {
+    "race": "Racing",
+    "parties": "Parties",
+    "rides": "Karts",
+    "games": "Games",
+    "visit": "Locations"
+  },
+  "prices": [
+    {
+      "name": "5 minutes",
+      "price": "$15"
+    },
+    {
+      "name": "10 minutes",
+      "price": "$20"
+    },
+    {
+      "name": "15 minutes",
+      "price": "$25"
+    }
+  ],
+  "home": {
+    "tagline": "Indoor drift karts",
+    "intro": "Dinosaur-themed racing for toddlers, kids and adults. Tracks in McAllen and Mercedes, Texas.",
+    "button": {
+      "label": "See the karts",
+      "to": "#rides"
+    },
+    "pricesTitle": "Races from $15",
+    "pricesText": "Prices are per racer.",
+    "placesTitle": "Two locations",
+    "lastTitle": "Race or party",
+    "lastText": "Races start at $15 per racer.\nParties are $40 each, 10 or more players.",
+    "lastButtons": [
+      {
+        "label": "Racing",
+        "to": "#race"
+      },
+      {
+        "label": "Parties",
+        "to": "#parties"
+      }
+    ],
+    "extra": []
+  },
+  "race": {
+    "title": "Racing",
+    "text": "Electric drift karts on an indoor track. Prices are per racer.",
+    "details": {
+      "title": "Before you race",
+      "bothTitle": "Both locations",
+      "both": [
+        {
+          "name": "Arrival",
+          "lines": [
+            "Come 15 minutes before your race"
+          ]
+        },
+        {
+          "name": "Waiver",
+          "lines": [
+            "Every racer signs one online",
+            "Under 18: a parent or guardian signs"
+          ],
+          "link": {
+            "label": "Sign the waiver",
+            "to": "waiver"
+          }
+        },
+        {
+          "name": "Rules",
+          "lines": [
+            "Wear a helmet",
+            "No bumping",
+            "No brake: turn the wheel to stop"
+          ]
+        },
+        {
+          "name": "Kart sizes",
+          "lines": [
+            "Toddler, kid and adult",
+            "Kid and adult cost the same",
+            "Toddler: ask at the track"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "name": "Mercedes only",
+          "list": [
+            {
+              "name": "Upgrades",
+              "prices": [
+                {
+                  "name": "T. Rex kart",
+                  "price": "+$5"
+                },
+                {
+                  "name": "Cool helmet",
+                  "price": "+$5"
+                }
+              ]
+            },
+            {
+              "name": "All-day pass",
+              "prices": [
+                {
+                  "name": "Monday to Thursday",
+                  "price": "$35"
+                },
+                {
+                  "name": "Friday to Sunday",
+                  "price": "$45"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "extra": []
+  },
+  "parties": {
+    "title": "Parties",
+    "text": "Birthdays, teams and groups. $40 per player, 10 players or more.",
+    "bookLabel": "Book a party",
+    "details": {
+      "title": "Party details",
+      "bothTitle": "Both locations",
+      "both": [
+        {
+          "name": "Price",
+          "text": "10 players or more",
+          "prices": [
+            {
+              "name": "Each player",
+              "price": "$40"
+            },
+            {
+              "name": "Guests not playing",
+              "price": "$10"
+            },
+            {
+              "name": "Gratuity",
+              "price": "18%"
+            }
+          ]
+        },
+        {
+          "name": "Time",
+          "lines": [
+            "2 hours of reserved seating"
+          ],
+          "prices": [
+            {
+              "name": "Extra hour",
+              "price": "$100"
+            }
+          ]
+        },
+        {
+          "name": "Changes",
+          "lines": [
+            "Set a password when you book",
+            "Use it to make changes later",
+            "Extra races cost more"
+          ]
+        },
+        {
+          "name": "Waiver",
+          "lines": [
+            "Every racer signs one online",
+            "Under 18: a parent or guardian signs"
+          ],
+          "link": {
+            "label": "Sign the waiver",
+            "to": "waiver"
+          }
+        }
+      ],
+      "groups": [
+        {
+          "name": "McAllen",
+          "list": [
+            {
+              "name": "Each player gets",
+              "lines": [
+                "3 races, 5 minutes each",
+                "$10 arcade card"
+              ]
+            },
+            {
+              "name": "Food",
+              "lines": [
+                "Not included",
+                "You can add it"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Mercedes",
+          "list": [
+            {
+              "name": "Each player gets",
+              "lines": [
+                "15 minutes of drift karting",
+                "2 hours of playground",
+                "2 hours of PC gaming",
+                "Arcade",
+                "Lego racing and building blocks",
+                "Jenga, table soccer and table hockey"
+              ]
+            },
+            {
+              "name": "Add-ons",
+              "prices": [
+                {
+                  "name": "Gorilla Tag VR, each",
+                  "price": "$20"
+                },
+                {
+                  "name": "Dippin' Dots bag",
+                  "price": "$5"
+                },
+                {
+                  "name": "Doc Popcorn bag",
+                  "price": "$6"
+                },
+                {
+                  "name": "Popcorn party bag",
+                  "price": "$40"
+                },
+                {
+                  "name": "Caramel party bag",
+                  "price": "$50"
+                },
+                {
+                  "name": "Bring your own food",
+                  "price": "$50"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "note": {
+      "text": "Laser tag, virtual reality and other games depend on the location.",
+      "link": {
+        "label": "See the games",
+        "to": "#games"
+      }
+    },
+    "extra": []
+  },
+  "karts": {
+    "list": [
+      {
+        "name": "T. Rex",
+        "text": "The drift kart for adults.",
+        "max": 300
+      },
+      {
+        "name": "Velociraptor",
+        "text": "A drift kart for all riders. Take it easy or go fast.",
+        "max": 150
+      },
+      {
+        "name": "Triceratops",
+        "text": "A kart shaped like a Triceratops, for all riders.",
+        "max": 150
+      }
+    ],
+    "extra": []
+  },
+  "games": {
+    "title": "Games",
+    "scenes": [
+      {
+        "name": "Bungee trampoline",
+        "scene": 9,
+        "show": true
+      },
+      {
+        "name": "Laser tag",
+        "scene": 11,
+        "show": true
+      },
+      {
+        "name": "Virtual reality",
+        "scene": 12,
+        "show": true
+      },
+      {
+        "name": "Arcade and claw machines",
+        "scene": 13,
+        "show": true
+      },
+      {
+        "name": "Shooting gallery",
+        "scene": 14,
+        "show": true
+      },
+      {
+        "name": "Flash pads",
+        "scene": 15,
+        "show": true
+      },
+      {
+        "name": "Adventure Zone playground",
+        "scene": 10,
+        "show": true
+      }
+    ],
+    "note": {
+      "text": "Laser tag, the shooting gallery and flash pads depend on the location. To check, call",
+      "link": {
+        "label": "",
+        "to": "phone"
+      }
+    },
+    "extra": []
+  },
+  "places": [
+    {
+      "city": "McAllen",
+      "name": "La Plaza Mall",
+      "address": [
+        "2200 S 10th St, S33A",
+        "McAllen, TX 78503"
+      ],
+      "map": "https://www.google.com/maps/search/?api=1&query=Jurassic+Karts+La+Plaza+Mall+McAllen+TX",
+      "short": "Karts, bungee trampoline, virtual reality, arcade and claw machines.",
+      "hours": [
+        {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        {
+          "open": "10:00",
+          "close": "20:00",
+          "closed": false
+        },
+        {
+          "open": "10:00",
+          "close": "20:00",
+          "closed": false
+        },
+        {
+          "open": "10:00",
+          "close": "20:00",
+          "closed": false
+        },
+        {
+          "open": "10:00",
+          "close": "20:00",
+          "closed": false
+        },
+        {
+          "open": "10:00",
+          "close": "21:00",
+          "closed": false
+        },
+        {
+          "open": "10:00",
+          "close": "21:00",
+          "closed": false
+        }
+      ],
+      "games": [
+        {
+          "name": "Bungee trampoline",
+          "prices": [
+            {
+              "name": "3 minutes",
+              "price": "$15"
+            },
+            {
+              "name": "5 minutes",
+              "price": "$18"
+            },
+            {
+              "name": "7 minutes",
+              "price": "$23"
+            }
+          ]
+        },
+        {
+          "name": "Hero Zone VR",
+          "text": "Virtual reality games.",
+          "prices": [
+            {
+              "name": "1 game",
+              "price": "$20"
+            }
+          ]
+        },
+        {
+          "name": "Arcade and claw machines"
+        },
+        {
+          "name": "Drift karts",
+          "racePrices": true
+        },
+        {
+          "name": "Doc Popcorn",
+          "prices": [
+            {
+              "name": "Caramel",
+              "price": "$10.50"
+            },
+            {
+              "name": "Better Butter",
+              "price": "$8.50"
+            }
+          ]
+        },
+        {
+          "name": "Dippin' Dots",
+          "prices": [
+            {
+              "name": "Small",
+              "price": "$7"
+            },
+            {
+              "name": "Medium",
+              "price": "$8.50"
+            },
+            {
+              "name": "Large",
+              "price": "$10"
+            }
+          ]
+        },
+        {
+          "name": "Jurassic Train",
+          "text": "Coming soon to La Plaza Mall."
+        }
+      ]
+    },
+    {
+      "city": "Mercedes",
+      "name": "Rio Grande Valley Premium Outlets",
+      "address": [
+        "5001 E Expressway 83, Suite 808",
+        "Mercedes, TX 78570"
+      ],
+      "map": "https://www.google.com/maps/search/?api=1&query=Jurassic+Karts+Rio+Grande+Valley+Premium+Outlets+Mercedes+TX",
+      "short": "Karts, Adventure Zone playground and all-day passes.",
+      "hours": [
+        {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        {
+          "open": "11:00",
+          "close": "20:00",
+          "closed": false
+        },
+        {
+          "open": "11:00",
+          "close": "20:00",
+          "closed": false
+        },
+        {
+          "open": "11:00",
+          "close": "20:00",
+          "closed": false
+        },
+        {
+          "open": "11:00",
+          "close": "20:00",
+          "closed": false
+        },
+        {
+          "open": "10:00",
+          "close": "21:00",
+          "closed": false
+        },
+        {
+          "open": "10:00",
+          "close": "21:00",
+          "closed": false
+        }
+      ],
+      "games": [
+        {
+          "name": "Adventure Zone",
+          "text": "Indoor playground.",
+          "prices": [
+            {
+              "name": "30 minutes",
+              "price": "$15"
+            },
+            {
+              "name": "60 minutes",
+              "price": "$25"
+            },
+            {
+              "name": "90 minutes",
+              "price": "$30"
+            }
+          ]
+        },
+        {
+          "name": "All-day pass",
+          "text": "For karts or the Adventure Zone.",
+          "prices": [
+            {
+              "name": "Monday to Thursday",
+              "price": "$35"
+            },
+            {
+              "name": "Friday to Sunday",
+              "price": "$45"
+            }
+          ]
+        },
+        {
+          "name": "Drift karts",
+          "racePrices": true
+        },
+        {
+          "name": "Upgrades",
+          "text": "Add to any race.",
+          "prices": [
+            {
+              "name": "T. Rex kart",
+              "price": "+$5"
+            },
+            {
+              "name": "Cool helmet",
+              "price": "+$5"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "visit": {
+    "note": "Holiday hours may vary.",
+    "extra": []
+  },
+  "pages": [],
+  "privacy": {
+    "title": "Privacy",
+    "blocks": []
+  },
+  "terms": {
+    "title": "Terms of service",
+    "blocks": []
+  }
+}

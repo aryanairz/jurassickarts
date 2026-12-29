@@ -1,7 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import type { Fact, Info } from '../data'
+import type { Block, Fact, Info, Note } from '../content'
+import { pricesOf } from '../data'
+import { pic } from '../lib/file'
 import { world } from '../world/store'
-import { cx, Drift, Leaves } from '../ui/kit'
+import { cx, Drift, Go, Leaves } from '../ui/kit'
 type Off = [number, number, number]
 type Pane = { stage: number; off: Off; bar?: number }
 /** Which openings on to the 3D world are on screen right now, and how much of each. */
@@ -35,22 +37,35 @@ export function Hero({ lines, text, children, split, ...pane }: Pane & { lines: 
 export const Solid = ({ children }: { children: ReactNode }) => <section data-solid className="solid relative z-10"><Leaves color="var(--ground)" /><div className="wide relative pb-[clamp(36px,3.5vw,56px)] pt-[clamp(56px,7vw,112px)]">{children}</div></section>
 /** Blocks of facts, one short line each, with prices lined up on the right. */
 export const Blocks = ({ list, className = 'sm:grid-cols-2 lg:grid-cols-3' }: { list: Fact[]; className?: string }) => (
-  <ul className={cx('grid gap-x-12', className)}>{list.map(r => (
-    <li key={r.name} className="border-t border-current/25 pb-8 pt-5 text-[19px] leading-[1.45]">
+  <ul className={cx('grid gap-x-12', className)}>{list.map((r, i) => (
+    <li key={i} className="border-t border-current/25 pb-8 pt-5 text-[19px] leading-[1.45]">
       <h3 className="text-[24px]">{r.name}</h3>{r.text && <p className="mt-1 opacity-75">{r.text}</p>}
-      {r.lines && <ul className="mt-2.5 grid gap-1.5">{r.lines.map(l => <li key={l}>{l}</li>)}</ul>}
-      {r.prices && <dl className="mt-2.5 grid content-start gap-1.5">{r.prices.map(([a, b]) => <div key={a} className="flex justify-between gap-6"><dt>{a}</dt><dd className="font-[700] tabular-nums">{b}</dd></div>)}</dl>}
-      {r.link && <a className="link mt-2.5 inline-block font-[700] pointer-coarse:py-2" href={r.link[1]}>{r.link[0]}</a>}
+      {r.lines && <ul className="mt-2.5 grid gap-1.5">{r.lines.map((l, k) => <li key={k}>{l}</li>)}</ul>}
+      {pricesOf(r).length > 0 && <dl className="mt-2.5 grid content-start gap-1.5">{pricesOf(r).map((p, k) => <div key={k} className="flex justify-between gap-6"><dt>{p.name}</dt><dd className="font-[700] tabular-nums">{p.price}</dd></div>)}</dl>}
+      <Go link={r.link} className="link mt-2.5 inline-block font-[700] pointer-coarse:py-2" />
     </li>))}</ul>
 )
 const NAME = 'big text-[clamp(34px,3vw,46px)]'
 /** Everything about a race or a party: what is the same at both locations, then a light panel for each location with what is different there. */
-export const Facts = ({ title, info, children }: { title: string; info: Info; children?: ReactNode }) => (
+export const Facts = ({ info, children }: { info: Info; children?: ReactNode }) => (
   <Solid>
-    <H2 lines={[title]} className="!text-[clamp(48px,6vw,96px)]" />
-    <section aria-label="Both locations" className="mt-10"><h3 className={NAME}>Both locations</h3><div className="mt-5"><Blocks list={info.both} className="sm:grid-cols-2 xl:grid-cols-4" /></div></section>
-    <div className={cx('mt-6 grid items-start gap-6', info.places.length > 1 && 'md:grid-cols-2')}>{info.places.map(p => (
-      <section key={p.name} aria-label={p.name} className="rounded-[4px] bg-paper px-[clamp(20px,2.6vw,40px)] pt-[clamp(24px,2.6vw,36px)] text-ink"><h3 className={NAME}>{p.name}</h3><div className="mt-5"><Blocks list={p.list} className={info.places.length > 1 ? '' : 'sm:grid-cols-2'} /></div></section>))}</div>
+    <H2 lines={[info.title]} className="!text-[clamp(48px,6vw,96px)]" />
+    {info.both.length > 0 && <section aria-label={info.bothTitle} className="mt-10"><h3 className={NAME}>{info.bothTitle}</h3><div className="mt-5"><Blocks list={info.both} className="sm:grid-cols-2 xl:grid-cols-4" /></div></section>}
+    <div className={cx('mt-6 grid items-start gap-6', info.groups.length > 1 && 'md:grid-cols-2')}>{info.groups.map((p, i) => (
+      <section key={i} aria-label={p.name} className="rounded-[4px] bg-paper px-[clamp(20px,2.6vw,40px)] pt-[clamp(24px,2.6vw,36px)] text-ink"><h3 className={NAME}>{p.name}</h3><div className="mt-5"><Blocks list={p.list} className={info.groups.length > 1 ? '' : 'sm:grid-cols-2'} /></div></section>))}</div>
     {children}
   </Solid>
 )
+/** One line of text that ends in a link. */
+export const NoteLine = ({ note, className }: { note?: Note; className?: string }) => note?.text || note?.link ? <p className={cx('max-w-[68ch] text-[19px]', className)}>{note.text} <Go link={note.link} className="link whitespace-nowrap font-[700]" /></p> : null
+/** Sections someone added: any of a heading, text, a picture and a button. */
+export const Sections = ({ list }: { list: Block[] }) => <>{list.map((b, i) => (
+  <section key={i} className={cx('grid items-center gap-x-16 gap-y-7', b.image && (b.heading || b.text || b.button) && 'md:grid-cols-2')}>
+    {(b.heading || b.text || b.button) && <div>
+      {b.heading && <h2 className="text-[clamp(34px,3.6vw,56px)]">{b.heading}</h2>}
+      {b.text && <div className={cx('grid max-w-[68ch] gap-4 text-[19px]', b.heading && 'mt-5')}>{b.text.split(/\n\s*\n/).map((p, k) => <p key={k} className="whitespace-pre-line">{p}</p>)}</div>}
+      {b.button && <p className="mt-6"><Go link={b.button} className="btn" /></p>}</div>}
+    {b.image && <img src={pic(b.image)} alt={b.alt || ''} loading="lazy" className="max-h-[70vh] w-full rounded-[4px] object-cover" />}
+  </section>))}</>
+/** The added sections of a page with a scene. */
+export const Extra = ({ list }: { list: Block[] }) => list.length > 0 ? <section data-solid className="solid relative z-10"><div className="wide grid gap-y-20 border-t pb-20 pt-16 max-sm:gap-y-14">{<Sections list={list} />}</div></section> : null

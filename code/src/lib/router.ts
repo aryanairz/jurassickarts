@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-export const PAGES = ['home', 'race', 'rides', 'games', 'parties', 'visit', 'privacy', 'terms'] as const
-export type Page = (typeof PAGES)[number]
+import { C } from '../data'
+/** Pages with a 3D scene, then plain text pages, then the pages someone added. */
+export type Page = 'home' | 'race' | 'rides' | 'games' | 'parties' | 'visit' | 'privacy' | 'terms' | (string & {})
+const SCENES = ['home', 'race', 'rides', 'games', 'parties', 'visit'], TEXT = ['privacy', 'terms', ...C.pages.map(p => p.slug)]
 /** Plain text pages, which need no 3D. */
-export const isText = (p: Page) => p === 'privacy' || p === 'terms'
-const read = (): Page => { const h = location.hash.slice(1).split('/')[0]; return (PAGES as readonly string[]).includes(h) ? (h as Page) : 'home' }
+export const isText = (p: Page) => !SCENES.includes(p)
+const read = (): Page => { const h = location.hash.slice(1).split('/')[0]; return SCENES.includes(h) || TEXT.includes(h) ? h : 'home' }
 /** Each page lives at a plain #name, so links and the back button work. #games/mercedes is the games page, opened at Mercedes. */
 export function usePage() {
   const [page, setPage] = useState<Page>(read)
