@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import type { Fact } from '../data'
+import type { Fact, Info } from '../data'
 import { world } from '../world/store'
 import { cx, Drift, Leaves } from '../ui/kit'
 type Off = [number, number, number]
@@ -34,14 +34,23 @@ export function Hero({ lines, text, children, split, ...pane }: Pane & { lines: 
 /** The solid part of a page, under its scene. Plants grow over the edge between them. */
 export const Solid = ({ children }: { children: ReactNode }) => <section data-solid className="solid relative z-10"><Leaves color="var(--ground)" /><div className="wide relative pb-[clamp(36px,3.5vw,56px)] pt-[clamp(56px,7vw,112px)]">{children}</div></section>
 /** Blocks of facts, one short line each, with prices lined up on the right. */
-export const Blocks = ({ list }: { list: Fact[] }) => (
-  <ul className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">{list.map(r => (
-    <li key={r.name} className="border-t pb-8 pt-5 text-[19px] leading-[1.45]">
-      <h3 className="text-[24px]">{r.name}</h3>{r.text && <p className="mt-1 text-paper/75">{r.text}</p>}
+export const Blocks = ({ list, className = 'sm:grid-cols-2 lg:grid-cols-3' }: { list: Fact[]; className?: string }) => (
+  <ul className={cx('grid gap-x-12', className)}>{list.map(r => (
+    <li key={r.name} className="border-t border-current/25 pb-8 pt-5 text-[19px] leading-[1.45]">
+      <h3 className="text-[24px]">{r.name}</h3>{r.text && <p className="mt-1 opacity-75">{r.text}</p>}
       {r.lines && <ul className="mt-2.5 grid gap-1.5">{r.lines.map(l => <li key={l}>{l}</li>)}</ul>}
       {r.prices && <dl className="mt-2.5 grid content-start gap-1.5">{r.prices.map(([a, b]) => <div key={a} className="flex justify-between gap-6"><dt>{a}</dt><dd className="font-[700] tabular-nums">{b}</dd></div>)}</dl>}
       {r.link && <a className="link mt-2.5 inline-block font-[700] pointer-coarse:py-2" href={r.link[1]}>{r.link[0]}</a>}
     </li>))}</ul>
 )
-/** A heading and blocks of facts under it. */
-export const Facts = ({ title, list, children }: { title: string; list: Fact[]; children?: ReactNode }) => <Solid><H2 lines={[title]} className="!text-[clamp(48px,6vw,96px)]" /><div className="mt-8"><Blocks list={list} /></div>{children}</Solid>
+const NAME = 'big text-[clamp(34px,3vw,46px)]'
+/** Everything about a race or a party: what is the same at both locations, then a light panel for each location with what is different there. */
+export const Facts = ({ title, info, children }: { title: string; info: Info; children?: ReactNode }) => (
+  <Solid>
+    <H2 lines={[title]} className="!text-[clamp(48px,6vw,96px)]" />
+    <section aria-label="Both locations" className="mt-10"><h3 className={NAME}>Both locations</h3><div className="mt-5"><Blocks list={info.both} className="sm:grid-cols-2 xl:grid-cols-4" /></div></section>
+    <div className={cx('mt-6 grid gap-6', info.places.length > 1 && 'md:grid-cols-2')}>{info.places.map(p => (
+      <section key={p.name} aria-label={p.name} className="rounded-[4px] bg-paper px-[clamp(20px,2.6vw,40px)] pt-[clamp(24px,2.6vw,36px)] text-ink"><h3 className={NAME}>{p.name}</h3><div className="mt-5"><Blocks list={p.list} className={info.places.length > 1 ? '' : 'sm:grid-cols-2'} /></div></section>))}</div>
+    {children}
+  </Solid>
+)

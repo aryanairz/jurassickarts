@@ -9,7 +9,7 @@ export default function Parties() {
   return (
     <>
       <Hero stage={4} off={[0.15, 0.09, -0.2]} lines={['Parties']} text="Birthdays, teams and groups. $40 per player, 10 players or more."><p className="flex flex-wrap gap-3"><BookLink>Book a party</BookLink><a className="btn alt" href={TEL}>Call {PHONE}</a></p></Hero>
-      <Facts title="Party details" list={PARTY}><p className="border-t pt-6 text-[19px]">Laser tag, virtual reality and other games depend on the location. <a className="link whitespace-nowrap font-[700]" href="#games">See the games</a></p></Facts>
+      <Facts title="Party details" info={PARTY}><p className="mt-10 text-[19px]">Laser tag, virtual reality and other games depend on the location. <a className="link whitespace-nowrap font-[700]" href="#games">See the games</a></p></Facts>
     </>
   )
 }

@@ -6,24 +6,34 @@ export const PRICES = [{ min: 5, usd: 15 }, { min: 10, usd: 20 }, { min: 15, usd
 /** One block of facts: a name, then short lines, then prices. */
 export type Fact = { name: string; text?: string; lines?: string[]; prices?: [string, string][]; link?: [string, string] }
 const WAIVER: Fact = { name: 'Waiver', lines: ['Every racer signs one online', 'Under 18: a parent or guardian signs'], link: ['Sign the waiver', LINK.waiver] }
+/** Facts for a page: what is the same at both locations, then what only one of them has. */
+export type Info = { both: Fact[]; places: { name: string; list: Fact[] }[] }
 /** What to know before a race. */
-export const INFO: Fact[] = [
-  { name: 'Arrival', lines: ['Come 15 minutes before your race'] },
-  WAIVER,
-  { name: 'Rules', lines: ['Wear a helmet', 'No bumping', 'No brake: turn the wheel to stop'] },
-  { name: 'Kart sizes', lines: ['Toddler, kid and adult', 'Kid and adult cost the same', 'Toddler: ask at the track'] },
-  { name: 'Upgrades', text: 'In Mercedes', prices: [['T. Rex kart', '+$5'], ['Cool helmet', '+$5']] },
-  { name: 'All-day pass', text: 'In Mercedes', prices: [['Monday to Thursday', '$35'], ['Friday to Sunday', '$45']] },
-]
+export const INFO: Info = {
+  both: [
+    { name: 'Arrival', lines: ['Come 15 minutes before your race'] },
+    WAIVER,
+    { name: 'Rules', lines: ['Wear a helmet', 'No bumping', 'No brake: turn the wheel to stop'] },
+    { name: 'Kart sizes', lines: ['Toddler, kid and adult', 'Kid and adult cost the same', 'Toddler: ask at the track'] },
+  ],
+  places: [{ name: 'Mercedes only', list: [
+    { name: 'Upgrades', prices: [['T. Rex kart', '+$5'], ['Cool helmet', '+$5']] },
+    { name: 'All-day pass', prices: [['Monday to Thursday', '$35'], ['Friday to Sunday', '$45']] },
+  ] }],
+}
 /** Party packages, as listed on the track's own booking page, December 2026. */
-export const PARTY: Fact[] = [
-  { name: 'Price', text: '10 players or more', prices: [['Each player', '$40'], ['Guests not playing', '$10'], ['Gratuity', '18%']] },
-  { name: 'McAllen', text: 'Each player gets', lines: ['3 races, 5 minutes each', '$10 arcade card'] },
-  { name: 'Mercedes', text: 'Each player gets', lines: ['15 minutes of drift karting', '2 hours of playground, PC gaming and arcade'] },
-  { name: 'Time', lines: ['2 hours of reserved seating'], prices: [['Extra hour', '$100']] },
-  { name: 'Food', lines: ['Not included, but you can add it'], prices: [['Bring your own (Mercedes)', '$50']] },
-  WAIVER,
-]
+export const PARTY: Info = {
+  both: [
+    { name: 'Price', text: '10 players or more', prices: [['Each player', '$40'], ['Guests not playing', '$10'], ['Gratuity', '18%']] },
+    { name: 'Time', lines: ['2 hours of reserved seating'], prices: [['Extra hour', '$100']] },
+    { name: 'Food', lines: ['Not included', 'You can add it'] },
+    WAIVER,
+  ],
+  places: [
+    { name: 'McAllen', list: [{ name: 'Each player gets', lines: ['3 races, 5 minutes each', '$10 arcade card'] }] },
+    { name: 'Mercedes', list: [{ name: 'Each player gets', lines: ['15 minutes of drift karting', '2 hours of playground, PC gaming and arcade'] }, { name: 'Food', prices: [['Bring your own', '$50']] }] },
+  ],
+}
 /** The scenes at the top of the Games page, in order: the name, and which moment of the 3D world shows it. */
 export const ACTS: [string, number][] = [['Bungee trampoline', 9], ['Laser tag', 11], ['Virtual reality', 12], ['Arcade and claw machines', 13], ['Shooting gallery', 14], ['Flash pads', 15], ['Adventure Zone playground', 10]]
 const KARTS: Fact = { name: 'Drift karts', prices: PRICES.map(p => [`${p.min} minutes`, `$${p.usd}`]) }
@@ -46,8 +56,8 @@ export const GAMES: { short: string; list: Fact[] }[] = [
   ] },
 ]
 /** The karts, from the track's own poster. */
-export const RIDES: { name: string; text: string; max: number; extra?: string }[] = [
-  { name: 'T. Rex', text: 'The drift kart for adults.', max: 300, extra: '$5 upgrade in Mercedes' },
+export const RIDES: { name: string; text: string; max: number }[] = [
+  { name: 'T. Rex', text: 'The drift kart for adults.', max: 300 },
   { name: 'Velociraptor', text: 'A drift kart for all riders. Take it easy or go fast.', max: 150 },
   { name: 'Triceratops', text: 'A kart shaped like a Triceratops, for all riders.', max: 150 },
 ]
