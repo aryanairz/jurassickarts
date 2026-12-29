@@ -14,6 +14,8 @@
   --font-sans: "Libre Franklin Variable", "Franklin Gothic Medium", Arial, sans-serif;
   --color-ink: var(--ink); --color-ground: var(--ground); --color-paper: var(--paper); --color-well: var(--well); --color-rule: var(--rule); --color-mute: var(--mute); --color-orange: var(--orange); --color-yellow: var(--yellow);
 }
+/* `low:` is a phone held sideways: plenty of width, very little height. */
+@custom-variant low (@media (max-height: 480px) and (orientation: landscape));
 @layer base {
   * { border-color: color-mix(in oklab, var(--paper) 26%, transparent); }
   .on-paper, .on-paper * { border-color: var(--rule); }
@@ -21,7 +23,8 @@
   body { font-family: var(--font-sans); font-size: 17px; line-height: 1.55; font-weight: 450; background: var(--ground); color: var(--paper); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
   h1, h2 { font-family: "Anybody Variable", sans-serif; font-weight: 900; font-stretch: 68%; line-height: .9; letter-spacing: -.005em; text-wrap: balance; }
   h3 { font-weight: 700; line-height: 1.25; }
-  a, button, summary, label { -webkit-tap-highlight-color: transparent; }
+  body:has(dialog[open]) { overflow: hidden; }
+  a, button, summary, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   button, summary { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
   .on-paper :focus-visible { outline-color: var(--ink); }
@@ -36,16 +39,15 @@
 .big { font-family: "Anybody Variable", sans-serif; font-weight: 900; font-stretch: 68%; line-height: .9; letter-spacing: -.005em; }
 /* A solid section, with a hair of overlap so the scene never shows through a rounding gap at its edge. */
 .solid { background: var(--ground); box-shadow: 0 0 0 1px var(--ground); }
-.link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } .link:hover { text-decoration-thickness: 2px; }
+.link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border-radius: 3px; background: var(--orange); color: var(--ink); font-size: 17px; font-weight: 700; line-height: 1.1; white-space: nowrap; transition: background-color .15s, color .15s; }
 @media (max-width: 639px) { .btn { padding: 0 20px; } .btn.sm { padding: 0 15px; } }
-.btn:hover { background: var(--paper); }
-.btn.alt { background: var(--paper); } .btn.alt:hover { background: var(--rule); }
+.btn.alt { background: var(--paper); }
 .btn.sm { min-height: 44px; padding: 0 18px; font-size: 16px; }
-.on-paper .btn:hover { background: var(--ink); color: var(--paper); }
-.on-paper .btn.alt { background: var(--well); } .on-paper .btn.alt:hover { background: var(--ink); }
-.btn[aria-disabled=true], .on-paper .btn[aria-disabled=true]:hover { background: var(--well); color: var(--mute); }
+@media (max-height: 480px) and (orientation: landscape) { .btn { min-height: 46px; } .btn.sm { min-height: 44px; padding: 0 12px; font-size: 15px; } }
+.on-paper .btn.alt { background: var(--well); }
+.btn[aria-disabled=true], .on-paper .btn[aria-disabled=true] { background: var(--well); color: var(--mute); }
 
 /* Headline lines slide in one after the other. */
 .drift > span { display: block; width: max-content; max-width: 100%; animation: drift .55s cubic-bezier(.16, 1, .3, 1) backwards; } .drift > span:nth-child(2) { animation-delay: .06s; }
@@ -53,23 +55,32 @@
 
 /* Form controls on the booking panel */
 .pick { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 46px; border-radius: 3px; background: var(--well); color: var(--ink); font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color .15s, color .15s; }
-.pick:hover { background: var(--rule); } .pick:has(input:checked), .pick[aria-pressed=true] { background: var(--ink); color: var(--paper); } .pick:has(input:disabled), .pick:disabled { background: transparent; color: #7d8370; cursor: not-allowed; text-decoration: line-through; }
+.pick:has(input:checked), .pick[aria-pressed=true] { background: var(--ink); color: var(--paper); } .pick:has(input:disabled), .pick:disabled { background: transparent; color: #7d8370; cursor: not-allowed; text-decoration: line-through; }
 .pick input { position: absolute; inset: 0; opacity: 0; cursor: inherit; margin: 0; width: 100%; height: 100%; } .pick:has(input:focus-visible) { outline: 3px solid var(--orange); outline-offset: 2px; }
 .field { width: 100%; min-height: 54px; padding: 0 16px; border-radius: 3px; background: var(--paper); color: var(--ink); border: 0; font-size: 18px; font-weight: 500; } .field::placeholder { color: #6a705d; } .field:focus { outline: 3px solid var(--orange); outline-offset: 0; }
 .on-paper .field { border: 1px solid #8a907b; }
 /* The box on a booking question nobody has answered yet */
-.choose { flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 13px; border: 1px solid #8a907b !important; border-radius: 3px; font-size: 16px; font-weight: 600; transition: background-color .15s, color .15s; } .group:hover .choose { background: var(--ink); color: var(--paper); }
-.step { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 3px; background: var(--well); color: var(--ink); transition: background-color .15s, color .15s; } .step:hover { background: var(--ink); color: var(--paper); } .step:disabled { background: transparent; color: #a3a896; cursor: not-allowed; }
+.choose { flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 13px; border: 1px solid #8a907b !important; border-radius: 3px; font-size: 16px; font-weight: 600; transition: background-color .15s, color .15s; }
+.step { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 3px; background: var(--well); color: var(--ink); transition: background-color .15s, color .15s; } .step:disabled { background: transparent; color: #a3a896; cursor: not-allowed; }
 
 input[type=range] { appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer; }
 input[type=range]::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, var(--orange) var(--v, 0%), rgb(246 247 241 / .4) var(--v, 0%)); }
 input[type=range]::-moz-range-track { height: 6px; background: linear-gradient(90deg, var(--orange) var(--v, 0%), rgb(246 247 241 / .4) var(--v, 0%)); }
 input[type=range]::-webkit-slider-thumb { appearance: none; width: 18px; height: 36px; margin-top: -15px; border-radius: 3px; background: var(--paper); }
 input[type=range]::-moz-range-thumb { width: 18px; height: 36px; border: 0; border-radius: 3px; background: var(--paper); }
+/* Hover colours are for a mouse only. On a touch screen they would stay on after a tap, so a press dims the button instead. */
+@media (hover: hover) {
+  .link:hover { text-decoration-thickness: 2px; }
+  .btn:not([aria-disabled=true]):hover { background: var(--paper); } .btn.alt:not([aria-disabled=true]):hover { background: var(--rule); }
+  .on-paper .btn:not([aria-disabled=true]):hover { background: var(--ink); color: var(--paper); }
+  .pick:not(:has(input:checked), [aria-pressed=true], :has(input:disabled), :disabled):hover { background: var(--rule); }
+  .step:not(:disabled):hover, .group:hover .choose { background: var(--ink); color: var(--paper); }
+}
+@media (hover: none) { .btn:not([aria-disabled=true]):active, .pick:active, .step:not(:disabled):active { filter: brightness(.86); } }
 .scrolls { scrollbar-width: thin; scrollbar-color: #a5ab92 transparent; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* Tall screens: the second word of the name sits in front, under the kart. */
 @layer components { .tall { display: none; } @media (max-aspect-ratio: 21/20) { .tall { display: block; } .flat-a { width: 100%; } .flat-b { display: none; } } @media (max-aspect-ratio: 21/20) and (min-width: 640px) { .tall { width: calc(100% + 232px); max-width: none; } } }
-/* Small phones: smaller headlines. */
-@media (max-height: 720px) and (max-width: 639px) { .short-hide { display: none; } .short-sm { font-size: 40px !important; } }
+/* Small phones, and phones held sideways: smaller headlines. */
+@media ((max-height: 720px) and (max-width: 639px)) or ((max-height: 480px) and (orientation: landscape)) { .short-hide { display: none; } .short-sm { font-size: 40px !important; } }

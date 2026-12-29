@@ -46,7 +46,7 @@ export default function World() {
     const kd = (e: KeyboardEvent) => { if (!free(e.target)) return; if (e.key === 'ArrowLeft') look.va += 0.02; if (e.key === 'ArrowRight') look.va -= 0.02 }
     addEventListener('pointerdown', pd); addEventListener('pointermove', pm); addEventListener('pointerup', pu); addEventListener('pointercancel', pu); addEventListener('keydown', kd)
     function loop(now: number) {
-      raf = requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (document.hidden || !world.show || !W || (window as any).__karts?.hold) { seen = false; return }
+      raf = requestAnimationFrame(loop); const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; if (document.hidden || !world.show || !W || (window as any).__karts?.hold) { seen = false; return }
       fdt = dt; now0 = now; if (!asked && (world.tp > 5.4 || (!weak && t > 9))) { asked = true; void race.field() } snap = !seen; if (!seen) { seen = true; world.cut = false; cut = 0; veil = 0; world.p = pp = world.tp; look.az = look.el = 0 }
       // Frame governor: if frames stay slow, lower the resolution in steps, then drop the road mirror and multisampling. It never steps back up.
       slow += dt; if (++n === 45) { const avg = slow / n; slow = n = 0; if (avg > 0.027) { if (dpr > 1) { dpr = Math.max(1, dpr - 0.25); size() } else if (eng.dry()) size(); else if (eng.samples) { eng.drop(); size() } else if (dpr > 0.7) { dpr = Math.max(0.7, dpr - 0.15); size() } } }

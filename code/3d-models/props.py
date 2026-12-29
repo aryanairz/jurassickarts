@@ -38,9 +38,9 @@ for i in range(5):
 for y in (-1.0, 1.0): tube([(-.02, y, .20), (-.02, y, .62)], .016, 'galv', 0, res=1); box((-.02, y, .25), (.10, .10, .06), 'galv', .01)
 # warning diamond with our own running dinosaur
 def post(h, x=-.03): tube([(x, 0, -.35), (x, 0, h)], .030, 'galv', 0, res=2); [bolt((.012, 0, q), (1, 0, 0), .012, .006) for q in (h - .12, h - .75)]
-part('crossing'); post(2.75); M = F(0, 0, 2.12) @ Matrix.Rotation(pi / 4, 4, 'Z'); z = sign(M, .92, .92, .07, 'yellow', 'ink', .022, .004); R_ = np.array(sil['rex']); k = .0098; poly2([((x - 50) * k * -1, (sil['rexh'] / 2 - y) * k) for x, y in R_][::-1], F(0, 0, 2.13) @ Matrix.Translation((0, 0, z + .0012)), 'ink')
+part('crossing'); post(2.75); M = F(0, 0, 2.12) @ Matrix.Rotation(pi / 4, 4, 'Z'); z = sign(M, .92, .92, .07, 'yellow', 'ink', .022, .004); R_ = np.array(sil['rex']); k = .00817; poly2([((x - 55) * k * -1, (15 - y) * k) for x, y in R_][::-1], F(0, 0, 2.12) @ Matrix.Translation((0, 0, z + .0012)), 'ink')
 M = F(0, 0, 1.24); z = sign(M, .84, .40, .04, 'yellow', 'ink', .018, .004); text('DINOSAUR\nCROSSING', .118, M @ Matrix.Translation((0, .0, z)), 'ink', 800, .0006)
-part('raptors'); post(2.75); M = F(0, 0, 2.12) @ Matrix.Rotation(pi / 4, 4, 'Z'); z = sign(M, .92, .92, .07, 'yellow', 'ink', .022, .004); R_ = np.array(sil['raptor']); k = .0088; poly2([((x - 50) * k * -1, (sil['raph'] / 2 - y) * k) for x, y in R_][::-1], F(0, 0, 2.13) @ Matrix.Translation((0, 0, z + .0012)), 'ink')
+part('raptors'); post(2.75); M = F(0, 0, 2.12) @ Matrix.Rotation(pi / 4, 4, 'Z'); z = sign(M, .92, .92, .07, 'yellow', 'ink', .022, .004); R_ = np.array(sil['raptor']); k = .00807; poly2([((x - 55) * k * -1, (18 - y) * k) for x, y in R_][::-1], F(0, 0, 2.12) @ Matrix.Translation((0, 0, z + .0012)), 'ink')
 M = F(0, 0, 1.24); z = sign(M, .84, .40, .04, 'yellow', 'ink', .018, .004); text('FASTER THAN\nTHEY LOOK', .102, M @ Matrix.Translation((0, 0, z)), 'ink', 800, .0006)
 part('steer'); post(2.45); M = F(0, 0, 1.90); z = sign(M, .80, 1.02, .05, 'white', 'ink', .020, .004); text('STEER\nTO\nSTOP', .235, M @ Matrix.Translation((0, 0, z)), 'ink', 900, .0006)
 # trackside pieces

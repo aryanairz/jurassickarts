@@ -5,7 +5,7 @@ import { Facts, Hero, WAIVER } from './parts'
 export default function Race() {
   return (
     <>
-      <Hero stage={1} off={[0.13, -0.02, -0.2]} bar={0.35} lines={['Racing']} text="Electric drift karts on an indoor track. Prices are per racer."><PriceList buttons className="w-full max-w-[560px]" /></Hero>
+      <Hero split stage={1} off={[0.13, -0.02, -0.2]} bar={0.35} lines={['Racing']} text="Electric drift karts on an indoor track. Prices are per racer."><PriceList buttons className="w-full max-w-[560px]" /></Hero>
       <Facts lines={['Before', 'you race']} rows={[WAIVER, ...INFO]} />
     </>
   )

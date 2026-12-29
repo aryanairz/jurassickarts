@@ -36,11 +36,11 @@ function Menu({ page }: { page: Page }) {
   return (
     <>
       <button type="button" className="pointer-events-auto -mr-2.5 flex h-[44px] w-[44px] items-center justify-center lg:hidden" aria-label="Open the menu" onClick={() => box.current?.showModal()}><svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true"><path d="M0 1.5h24M0 9h24M0 16.5h24" stroke="currentColor" strokeWidth="2.4" /></svg></button>
-      <dialog ref={box} aria-label="Menu" className="pointer-events-auto m-0 h-dvh max-h-none w-full max-w-none bg-ground px-[var(--g)] pb-8 text-paper backdrop:bg-transparent">
-        <div className="flex h-full flex-col">
-          <div className="flex h-[72px] shrink-0 items-center justify-between"><Logo size={44} className="h-[20px]" /><button type="button" onClick={close} aria-label="Close the menu" className="-mr-2.5 flex h-[44px] w-[44px] items-center justify-center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2 2 18" stroke="currentColor" strokeWidth="2.4" /></svg></button></div>
-          <nav aria-label="All pages" className="mt-6"><ul>{([['Home', 'home'], ...NAV] as [string, Page][]).map(([l, id]) => <li key={id} className="border-t"><a href={'#' + id} onClick={close} aria-current={page === id ? 'page' : undefined} className={cx('big block py-4 text-[clamp(40px,12vw,58px)]', page === id && 'text-orange')}>{l}</a></li>)}</ul></nav>
-          <div className="mt-auto grid gap-5 pt-8"><p className="text-[16px]">{PLACES.map((p, i) => <span key={p.city} className="block"><b className="font-[700]">{p.city}</b> {status(i).text}</span>)}</p><a className="text-[20px] font-[700]" href={TEL}>{PHONE}</a><a href="#book" onClick={close} className="btn">{pass ? 'See your booking' : 'Book a race'}</a></div>
+      <dialog ref={box} aria-label="Menu" className="pointer-events-auto m-0 h-dvh max-h-none w-full max-w-none overscroll-contain bg-ground px-[var(--g)] pb-[clamp(16px,4svh,32px)] text-paper backdrop:bg-transparent">
+        <div className="flex min-h-full flex-col">
+          <div className="flex h-[72px] shrink-0 items-center justify-between low:h-14"><Logo size={44} className="h-[20px]" /><button type="button" onClick={close} aria-label="Close the menu" className="-mr-2.5 flex h-[44px] w-[44px] items-center justify-center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2 2 18" stroke="currentColor" strokeWidth="2.4" /></svg></button></div>
+          <div className="flex flex-1 flex-col low:flex-row low:gap-10"><nav aria-label="All pages" className="mt-[clamp(8px,3svh,24px)] low:mt-0 low:flex-1"><ul>{([['Home', 'home'], ...NAV] as [string, Page][]).map(([l, id]) => <li key={id} className="border-t"><a href={'#' + id} onClick={close} aria-current={page === id ? 'page' : undefined} className={cx('big block py-[clamp(11px,2.3svh,16px)] text-[clamp(40px,12vw,58px)] low:py-2.5 low:text-[34px]', page === id && 'text-orange')}>{l}</a></li>)}</ul></nav>
+          <div className="mt-auto grid gap-[clamp(8px,2.6svh,20px)] pt-6 low:mt-0 low:flex-1 low:content-start low:pt-3"><p className="text-[16px]">{PLACES.map((p, i) => <span key={p.city} className="block"><b className="font-[700]">{p.city}</b> {status(i).text}</span>)}</p><a className="inline-flex min-h-[44px] items-center justify-self-start text-[20px] font-[700]" href={TEL}>{PHONE}</a><a href="#book" onClick={close} className="btn">{pass ? 'See your booking' : 'Book a race'}</a></div></div>
         </div>
       </dialog>
     </>
@@ -53,7 +53,7 @@ export function Header({ page }: { page: Page }) {
     <>
       <Loading />
       <header className={cx('pointer-events-none fixed inset-x-0 top-0 z-40 transition-colors duration-200', solid && 'bg-ground')}>
-        <div className="wide flex h-[72px] items-center justify-between gap-4">
+        <div className="wide flex h-[72px] items-center justify-between gap-4 low:h-14">
           <a href="#home" onClick={() => page === 'home' && visit('home')} aria-label="Jurassic Karts, home" className="pointer-events-auto">{([[48, 'max-sm:hidden', 'h-[23px]'], [42, 'sm:hidden', 'h-[17px] max-[369px]:hidden']] as const).map(([size, on, mark]) => <span key={size} className={cx('block', on)}><Logo size={size} className={cx('transition-opacity duration-300', mark, hide && 'opacity-0')} /></span>)}</a>
           <div className="flex shrink-0 items-center gap-2 sm:gap-4 lg:gap-8">
             <nav aria-label="Pages" className={cx('pointer-events-auto hidden items-center gap-8 text-[16px] font-[600] lg:flex', !solid && 'shade')}>{NAV.map(([l, id]) => <a key={id} href={'#' + id} aria-current={page === id ? 'page' : undefined} className={cx('py-2 underline-offset-[7px] hover:underline', page === id && 'underline decoration-orange decoration-2')}>{l}</a>)}</nav>
@@ -69,15 +69,17 @@ export function Header({ page }: { page: Page }) {
 }
 /** Without WebGL, each moment falls back to a picture of itself. */
 function Still() { const [note, setNote] = useState(true); useEffect(() => { const t = setTimeout(() => setNote(false), 9000); return () => clearTimeout(t) }, []); return <><div className="fixed inset-0 z-[1] bg-cover bg-center max-sm:bg-[position:64%_50%]" style={{ backgroundImage: `url(${pic(`img/m${world.stage}.jpg`)})` }} aria-hidden="true" />{note && <p data-solid role="status" className="fixed bottom-3 left-1/2 z-50 w-max max-w-[90%] -translate-x-1/2 rounded-[3px] bg-ink/90 px-3 py-1.5 text-center text-[14px]">3D could not load, so these are still images.</p>}</> }
+/** Footer links: plain text for a mouse, with a finger-sized area on touch screens. */
+const TAP = 'inline-block hover:underline pointer-coarse:py-2.5'
 export function Footer({ page }: { page: Page }) {
   return (
     <footer data-solid className="solid relative z-10 text-[16px]">
       <div className="wide pb-8 pt-14">
         <div className={cx('grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_.7fr]', page !== 'home' && page !== 'book' && 'border-t pt-14')}>
           <div><a href="#home" aria-label="Jurassic Karts, home" className="inline-block"><Logo size={52} className="h-[24px]" /></a>
-            <p className="mt-5 grid justify-items-start gap-1"><a className="text-[20px] font-[700] hover:underline" href={TEL}>{PHONE}</a><a className="hover:underline" href={'mailto:' + EMAIL}>{EMAIL}</a><a className="hover:underline" href={LINK.insta}>Instagram</a></p></div>
-          {PLACES.map((p, i) => <div key={p.city}><h2 className="!font-sans !text-[17px] !font-[700] !leading-[1.3] !tracking-normal !normal-case" style={{ fontStretch: '100%' }}>{p.city}</h2><address className="mt-2 not-italic">{p.name}<br />{p.lines[0]}<br />{p.lines[1]}</address><p className="mt-2">{status(i).text}</p><a className="link mt-2 inline-block" href={p.map}>Directions</a></div>)}
-          <ul className="grid content-start gap-2">{NAV.map(([l, id]) => <li key={id}><a className="hover:underline" href={'#' + id}>{l}</a></li>)}<li><a className="hover:underline" href="#book">Book a race</a></li><li><a className="hover:underline" href={LINK.waiver}>Waiver</a></li><li><a className="hover:underline" href={LINK.loyalty}>Loyalty rewards</a></li></ul>
+            <p className="mt-5 grid justify-items-start gap-1 pointer-coarse:mt-3 pointer-coarse:gap-0"><a className={cx(TAP, 'text-[20px] font-[700]')} href={TEL}>{PHONE}</a><a className={TAP} href={'mailto:' + EMAIL}>{EMAIL}</a><a className={TAP} href={LINK.insta}>Instagram</a></p></div>
+          {PLACES.map((p, i) => <div key={p.city}><h2 className="!font-sans !text-[17px] !font-[700] !leading-[1.3] !tracking-normal !normal-case" style={{ fontStretch: '100%' }}>{p.city}</h2><address className="mt-2 not-italic">{p.name}<br />{p.lines[0]}<br />{p.lines[1]}</address><p className="mt-2">{status(i).text}</p><a className="link mt-2 inline-block pointer-coarse:mt-0 pointer-coarse:py-2.5" href={p.map}>Directions</a></div>)}
+          <ul className="grid content-start gap-2 max-sm:grid-cols-2 pointer-coarse:gap-y-0">{NAV.map(([l, id]) => <li key={id}><a className={TAP} href={'#' + id}>{l}</a></li>)}<li><a className={TAP} href="#book">Book a race</a></li><li><a className={TAP} href={LINK.waiver}>Waiver</a></li><li><a className={TAP} href={LINK.loyalty}>Loyalty rewards</a></li></ul>
         </div>
         <p className="mt-14 text-[14px] text-paper/70">Concept site, not affiliated with Jurassic Karts. Bookings are a demo.</p>
       </div>
