@@ -27,7 +27,7 @@ export function Count({ value, min = 0, max = 99, label, onChange }: { value: nu
   )
 }
 /** The road from the 3D world, seen from above. It shows how far along the page you are, and each dot jumps to that stop. */
-export function TrackMap({ stage, names, onGo, className }: { stage: number; names: string[]; onGo: (k: number) => void; className?: string }) {
+export function TrackMap({ stage, stops, names, onGo, className }: { stage: number; stops: number[]; names: string[]; onGo: (k: number) => void; className?: string }) {
   const kart = useRef<SVGCircleElement>(null), gone = useRef<SVGPathElement>(null)
   useEffect(() => {
     let raf = 0, last = ''; const L = gone.current!.getTotalLength()
@@ -38,10 +38,10 @@ export function TrackMap({ stage, names, onGo, className }: { stage: number; nam
     <nav aria-label="Page sections" className={cx('relative aspect-[132/85]', className)}>
       <svg viewBox="-8 -8 132 85" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
         <path d={ROAD_D} fill="none" stroke="var(--paper)" strokeOpacity=".45" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /><path ref={gone} d={ROAD_D} fill="none" stroke="var(--paper)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-        {STOP_AT.map((s, k) => { const [x, y] = spot(s); return <circle key={k} cx={x} cy={y} r="2.7" fill="var(--paper)" /> })}
+        {stops.map((s, k) => { const [x, y] = spot(STOP_AT[s]); return <circle key={k} cx={x} cy={y} r="2.7" fill="var(--paper)" /> })}
         <circle ref={kart} r="4.4" fill="var(--orange)" />
       </svg>
-      {STOP_AT.map((s, k) => { const [x, y] = spot(s); return <button key={k} type="button" onClick={() => onGo(k)} aria-label={names[k]} title={names[k]} aria-current={k === stage ? 'step' : undefined} className="absolute h-[28px] w-[28px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: ((x + 8) / 132) * 100 + '%', top: ((y + 8) / 85) * 100 + '%' }} /> })}
+      {stops.map((s, k) => { const [x, y] = spot(STOP_AT[s]); return <button key={k} type="button" onClick={() => onGo(k)} aria-label={names[k]} title={names[k]} aria-current={k === stage ? 'step' : undefined} className="absolute h-[28px] w-[28px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: ((x + 8) / 132) * 100 + '%', top: ((y + 8) / 85) * 100 + '%' }} /> })}
     </nav>
   )
 }
