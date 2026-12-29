@@ -24,6 +24,7 @@ const day = (open: string) => ({ open, close: '20:00', closed: false })
 const BUTTONS = (key: string, label: string, item: string, o: object = {}): Field => ({ kind: 'list', key, label, item, title: 'label', max: 12, fields: [text('label', 'Words', { need: true, max: 40 }), link('', 'Goes to')], ...o } as Field)
 const MENU = { race: 'Racing', parties: 'Parties', rides: 'Karts', games: 'Games', visit: 'Locations' }
 const PAGE = [text('title', 'Page title', { need: true, max: 60 }), BLOCKS('blocks', 'Sections')]
+const LEGAL: Field[] = [PAGE[0], { kind: 'url', key: 'link', label: 'Link to another website', hint: 'If this page is already written somewhere else, paste its address. Links to it then go straight there.' }, PAGE[1]]
 export const SECTIONS: Section[] = [
   { id: 'home', name: 'Home', group: 'Pages', hash: 'home', path: ['home'], intro: 'Each part here fills one screen, so keep the words short.', fields: [text('tagline', 'Line under the name', { need: true, max: 40 }), area('intro', 'Short description', { max: 160 }), link('button', 'Second button'), text('pricesTitle', 'Prices: heading', { need: true, max: 32 }), text('pricesText', 'Prices: small line'), text('placesTitle', 'Locations: heading', { need: true, max: 32, hint: 'Change this when you add or remove a location.' }), text('lastTitle', 'Last screen: heading', { need: true, max: 32 }), area('lastText', 'Last screen: text', { max: 160 }), BUTTONS('lastButtons', 'Last screen: buttons', 'button', { max: 4 }), EXTRA] },
   { id: 'race', name: 'Racing', group: 'Pages', hash: 'race', path: ['race'], fields: [text('title', 'Page title', { need: true, max: 32 }), area('text', 'Short description', { max: 200 }), DETAILS, EXTRA] },
@@ -37,8 +38,8 @@ export const SECTIONS: Section[] = [
   { id: 'site', name: 'Contact and links', group: 'Everywhere', hash: 'home', path: ['site'], fields: [text('phone', 'Phone', { need: true, max: 24 }), text('email', 'Email', { need: true }), { kind: 'url', key: 'book', label: 'Booking page', need: true }, text('bookLabel', 'Booking button', { need: true, max: 24 }), { kind: 'url', key: 'waiver', label: 'Waiver page', need: true }, { kind: 'url', key: 'loyalty', label: 'Loyalty rewards page', need: true }, BUTTONS('socials', 'Social media', 'link'), BUTTONS('footer', 'Links at the bottom of the site', 'link'), text('smallPrint', 'Small print at the very bottom', { max: 200 })] },
   { id: 'menu', name: 'Menu names', group: 'Everywhere', hash: 'home', path: ['menu'], fields: Object.entries(MENU).map(([k, v]) => text(k, v, { need: true, max: 16 })) },
   { id: 'pages', name: 'Added pages', group: 'Pages', hash: 'home', path: [], fields: [{ kind: 'list', key: 'pages', label: 'Your pages', item: 'page', title: 'title', max: 20, blank: { blocks: [], inMenu: false }, fields: [PAGE[0], { kind: 'slug', key: 'slug', label: 'Web address' }, { kind: 'toggle', key: 'inMenu', label: 'Show in the top menu', hint: 'Otherwise it is linked at the bottom of the site. The menu has room for one or two more.' }, PAGE[1]] }] },
-  { id: 'privacy', name: 'Privacy', group: 'Pages', hash: 'privacy', path: ['privacy'], fields: PAGE },
-  { id: 'terms', name: 'Terms of service', group: 'Pages', hash: 'terms', path: ['terms'], fields: PAGE },
+  { id: 'privacy', name: 'Privacy', group: 'Pages', hash: 'privacy', path: ['privacy'], fields: LEGAL },
+  { id: 'terms', name: 'Terms of service', group: 'Pages', hash: 'terms', path: ['terms'], fields: LEGAL },
 ]
 export const TAKEN = ['home', 'race', 'rides', 'games', 'parties', 'visit', 'privacy', 'terms', 'admin', 'data', 'img', 'tex', 'assets', 'uploads']
 export const toSlug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)

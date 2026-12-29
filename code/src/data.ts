@@ -11,7 +11,7 @@ export const C = await load()
 export const SITE = C.site, PHONE = SITE.phone, EMAIL = SITE.email, PRICES = C.prices, PLACES = C.places
 const digits = PHONE.replace(/\D/g, ''), TEL = 'tel:+' + (digits.length === 10 ? '1' + digits : digits)
 /** Turns a link from the content file into an address. */
-export const go = (to: string) => ({ book: SITE.book, waiver: SITE.waiver, loyalty: SITE.loyalty, phone: TEL, email: 'mailto:' + EMAIL })[to] ?? to
+export const go = (to: string) => ({ book: SITE.book, waiver: SITE.waiver, loyalty: SITE.loyalty, phone: TEL, email: 'mailto:' + EMAIL, '#privacy': C.privacy.link, '#terms': C.terms.link })[to] ?? to
 /** The prices shown in a block of facts. */
 export const pricesOf = (f: Fact) => (f.racePrices ? PRICES : f.prices) ?? []
 /** The scenes at the top of the Games page: the name, and which moment of the 3D world shows it. */

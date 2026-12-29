@@ -102,7 +102,7 @@ export function Footer({ page }: { page: Page }) {
           <ul className={cx('grid content-start gap-2 max-sm:grid-cols-2 pointer-coarse:gap-y-0', page === 'visit' && 'gap-x-10 sm:grid-cols-2')}>{NAV.map(([l, id]) => <li key={id}><a className={TAP} href={'#' + id}>{l}</a></li>)}{SITE.footer.map((l, i) => <li key={'f' + i}><Go link={l} className={TAP} /></li>)}</ul>
         </div>
         <Load3D />
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-[14px] text-paper/70 pointer-coarse:gap-y-0"><p>{SITE.smallPrint}</p><p className="flex flex-wrap gap-x-6">{[...C.pages.filter(p => !p.inMenu).map(p => [p.slug, p.title]), ['privacy', C.privacy.title], ['terms', C.terms.title]].map(([id, l]) => <a key={id} className={TAP} href={'#' + id}>{l}</a>)}</p></div>
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-[14px] text-paper/70 pointer-coarse:gap-y-0"><p>{SITE.smallPrint}</p><p className="flex flex-wrap gap-x-6">{[...C.pages.filter(p => !p.inMenu).map(p => [p.slug, p.title]), ['privacy', C.privacy.title], ['terms', C.terms.title]].map(([id, l]) => <a key={id} className={TAP} href={go('#' + id)}>{l}</a>)}</p></div>
       </div>
     </footer>
   )

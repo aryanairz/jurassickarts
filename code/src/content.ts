@@ -10,7 +10,8 @@ export type Block = { heading?: string; text?: string; image?: string; alt?: str
 export type Note = { text?: string; link?: Link }
 export type Day = { open: string; close: string; closed?: boolean }
 export type Place = { city: string; name: string; address: string[]; map: string; short?: string; hours: Day[]; games: Fact[] }
-export type TextPage = { title: string; blocks: Block[] }
+/** With a link, the page lives on another site and links to it go straight there. */
+export type TextPage = { title: string; link?: string; blocks: Block[] }
 export type Content = {
   site: { phone: string; email: string; book: string; bookLabel: string; waiver: string; loyalty: string; socials: Link[]; footer: Link[]; smallPrint?: string }
   menu: Record<'race' | 'parties' | 'rides' | 'games' | 'visit', string>
