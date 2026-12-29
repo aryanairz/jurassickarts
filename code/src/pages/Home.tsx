@@ -1,20 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { world } from '../world/store'
-import { PLACES } from '../data'
+import { GAMES, PLACES } from '../data'
 import { status } from '../lib/time'
 import { WORD_A, WORD_B } from '../lib/mark'
 import { BookLink, cx, Drift, Icon, TrackMap } from '../ui/kit'
 import { PriceList } from '../ui/Signs'
 import { Pinned } from './Pinned'
-const NAMES = ['Home', 'Prices', 'Locations', 'Parties']
+const NAMES = ['Home', 'Prices', 'Locations', 'Parties'], AT = [0, 1, 2, 3], LEGS = [1.4, 2.2, 1.6]
 const P = ({ children, short }: { children: ReactNode; short?: boolean }) => <p className={cx(short && 'short-hide', 'shade mt-4 low:mt-2 max-w-[42ch] text-[clamp(18px,1.4vw,21px)] font-[500] leading-[1.5]')}>{children}</p>
 const H = ({ lines }: { lines: string[] }) => <Drift lines={lines} className="short-sm cast text-[clamp(52px,min(8.2vw,18svh),140px)] !leading-[.96]" />
 const Row = ({ children }: { children: ReactNode }) => <p className="pointer-events-auto mt-6 flex flex-wrap gap-3 low:mt-4">{children}</p>
 const Tracks = () => (
-  <ul className="pointer-events-auto mt-7 grid w-full max-w-[860px] gap-x-12 gap-y-5 sm:grid-cols-2 low:mt-4 low:gap-x-5">
+  <ul className="pointer-events-auto mt-7 grid w-full max-w-[860px] gap-x-12 gap-y-5 max-sm:mt-3 max-sm:gap-y-3 sm:grid-cols-2 low:mt-3 low:gap-x-5">
     {PLACES.map((p, i) => (
-      <li key={p.city} className="shade border-t border-paper/50 pt-4"><h3 className="big text-[clamp(32px,3.4vw,52px)]">{p.city}</h3><p className="short-hide mt-2 font-[600]">{p.name}</p><p>{status(i).text}</p>
-        <p className="mt-4 low:mt-3"><a className="btn alt sm [text-shadow:none]" href={p.map}>Directions</a></p></li>))}
+      <li key={p.city} className="shade flex flex-col border-t border-paper/50 pt-4 max-sm:pt-2.5 low:pt-2"><h3 className="big text-[clamp(32px,3.4vw,52px)]">{p.city}</h3><p className="mt-2 font-[600] max-sm:mt-1"><span className="short-hide block">{p.name}</span>{status(i).text}</p><p className="max-w-[36ch] low:text-[15px]">{GAMES[i].short}</p>
+        <p className="mt-auto flex flex-wrap gap-2.5 pt-4 max-sm:pt-2.5 low:pt-2"><a className="btn alt sm [text-shadow:none]" href={'#games/' + p.city.toLowerCase()}>Games and prices</a><a className="btn line sm [text-shadow:none]" href={p.map}>Directions</a></p></li>))}
   </ul>
 )
 export default function Home() {
@@ -25,7 +25,7 @@ export default function Home() {
     <><H lines={['Two locations']} /><Tracks /></>,
     <><H lines={['Parties']} /><P>Birthdays, teams and groups. $40 per player, 10 players or more.</P><Row><BookLink>Book a party</BookLink><a className="btn alt" href="#parties">Party details</a></Row></>,
   ]
-  return <Pinned from={0} title="Jurassic Karts, indoor drift karts in McAllen and Mercedes, Texas" stops={stops} words>{(i, go) => <>
-    <TrackMap stage={i} names={NAMES} onGo={go} className="pointer-events-auto !absolute bottom-5 right-[var(--g)] w-[116px] sm:bottom-10 sm:w-[164px] low:bottom-5 low:w-[116px]" />
+  return <Pinned at={AT} legs={LEGS} title="Jurassic Karts, indoor drift karts in McAllen and Mercedes, Texas" stops={stops} words>{(i, go) => <>
+    <TrackMap stage={i} names={NAMES} at={AT} onGo={go} className="pointer-events-auto !absolute bottom-5 right-[var(--g)] w-[116px] sm:bottom-10 sm:w-[164px] low:bottom-5 low:w-[116px]" />
     {i === 0 && <p className="shade absolute bottom-6 left-[var(--g)] text-[15px] font-[600] sm:hidden">Scroll</p>}</>}</Pinned>
 }

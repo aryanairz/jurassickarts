@@ -6,10 +6,11 @@ import { Footer, Header } from './ui/Shell'
 import Home from './pages/Home'
 import Race from './pages/Race'
 import Rides from './pages/Rides'
+import Games from './pages/Games'
 import Visit from './pages/Visit'
 import Parties from './pages/Parties'
 const World = lazy(() => import('./World'))
-const VIEWS = { home: Home, race: Race, rides: Rides, visit: Visit, parties: Parties }
+const VIEWS = { home: Home, race: Race, rides: Rides, games: Games, visit: Visit, parties: Parties }
 export default function App() {
   const page = usePage(), View = VIEWS[page]
   useEffect(() => { const t = setTimeout(() => ScrollTrigger.refresh(), 500); return () => clearTimeout(t) }, [page])

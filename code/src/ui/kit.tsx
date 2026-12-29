@@ -20,11 +20,11 @@ export const Leaves = ({ color }: { color: string }) => <span aria-hidden="true"
 /** Booking happens on the track's own booking page, in a new tab. */
 export const BookLink = ({ children = 'Book now', className }: { children?: ReactNode; className?: string }) => <a className={cx('btn', className)} href={LINK.book} target="_blank" rel="noopener">{children}</a>
 /** A small track map. The kart on it shows how far along the page you are, and each dot goes to that stop. */
-export function TrackMap({ stage, names, onGo, className }: { stage: number; names: string[]; onGo: (k: number) => void; className?: string }) {
+export function TrackMap({ stage, names, at, onGo, className }: { stage: number; names: string[]; /** where in the 3D world each stop is */ at: number[]; onGo: (k: number) => void; className?: string }) {
   const kart = useRef<SVGCircleElement>(null), gone = useRef<SVGPathElement>(null), along = (k: number) => 24 + (k / (names.length - 1)) * 262
   useEffect(() => {
     let raf = 0, last = ''; const L = gone.current!.getTotalLength()
-    const draw = () => { if (!kart.current || !gone.current) return; raf = requestAnimationFrame(draw); const s = along(world.at), key = s.toFixed(1); if (key === last) return; last = key; const [x, y] = spot(s); kart.current.setAttribute('cx', String(x)); kart.current.setAttribute('cy', String(y)); gone.current.style.strokeDashoffset = String(L * (1 - Math.max(0, Math.min(1, s / 310.5)))) }
+    const draw = () => { if (!kart.current || !gone.current) return; raf = requestAnimationFrame(draw); let j = 0; while (j < at.length - 2 && world.at > at[j + 1]) j++; const s = along(j + (world.at - at[j]) / (at[j + 1] - at[j])), key = s.toFixed(1); if (key === last) return; last = key; const [x, y] = spot(s); kart.current.setAttribute('cx', String(x)); kart.current.setAttribute('cy', String(y)); gone.current.style.strokeDashoffset = String(L * (1 - Math.max(0, Math.min(1, s / 310.5)))) }
     gone.current!.style.strokeDasharray = String(L); draw(); return () => cancelAnimationFrame(raf)
   }, [])
   const dots = names.map((n, k) => [n, ...spot(along(k))] as const)

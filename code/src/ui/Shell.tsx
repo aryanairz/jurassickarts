@@ -8,7 +8,7 @@ import { pic } from '../lib/file'
 import { status } from '../lib/time'
 import { KART, REX } from '../lib-sil'
 import { BookLink, cx, Icon, Logo } from './kit'
-const NAV: [string, Page][] = [['Racing', 'race'], ['Rides', 'rides'], ['Parties', 'parties'], ['Locations', 'visit']]
+const NAV: [string, Page][] = [['Racing', 'race'], ['Rides', 'rides'], ['Games', 'games'], ['Parties', 'parties'], ['Locations', 'visit']]
 /** Loading: the T. rex chases the kart across a road, and the kart's position is the real progress. */
 function Loading() {
   const [gone, setGone] = useState(world.ready), run = useRef<HTMLDivElement>(null), num = useRef<HTMLSpanElement>(null)

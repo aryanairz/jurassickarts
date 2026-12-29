@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { horn } from './dino'
 /** The Triceratops kart, shaped in code: a moulded tub with a face, a frill and three horns, on a flat black base. +x is forwards, sizes are metres. */
 type P3 = [number, number, number]
-type Paint = { c: string; rough?: number; metal?: number }
+export type Paint = { c: string; rough?: number; metal?: number }
 const TEAL: Paint = { c: '#24878e', rough: 0.3 }, CREAM: Paint = { c: '#efe8d2', rough: 0.36 }, BLACK: Paint = { c: '#141517', rough: 0.55 }, GLOSS: Paint = { c: '#0b0c0e', rough: 0.08 }
 const ell = (x: number, y: number, z: number, a: number, b: number, c: number) => { const k = Math.hypot(x / a, y / b, z / c), q = Math.hypot(x / (a * a), y / (b * b), z / (c * c)); return q < 1e-6 ? -Math.min(a, b, c) : (k * (k - 1)) / q }
 const box = (x: number, y: number, z: number, a: number, b: number, c: number, r: number) => { const p = Math.abs(x) - a + r, q = Math.abs(y) - b + r, s = Math.abs(z) - c + r; return Math.hypot(Math.max(p, 0), Math.max(q, 0), Math.max(s, 0)) + Math.min(Math.max(p, q, s), 0) - r }
@@ -23,7 +23,7 @@ const slope = (x: number, y: number, z: number, h = 0.004) => new THREE.Vector3(
 function touch(a: P3, b: P3) { const p = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(p).normalize(); for (let i = 0; i < 90; i++) { const q = body(p.x, p.y, p.z); if (q < 0.0006) break; p.addScaledVector(d, q * 0.7) } return { p, n: slope(p.x, p.y, p.z) } }
 const lin = (p: Paint) => { const n = parseInt(p.c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255] }
 /** Gives a shape the two colour attributes that the kart paint reads: colour and roughness; shade, metal, tint, light. */
-function dye(g: THREE.BufferGeometry, p: Paint, keepIndex = false) {
+export function dye(g: THREE.BufferGeometry, p: Paint, keepIndex = false) {
   const o = keepIndex || !g.index ? g : g.toNonIndexed(), n = o.attributes.position.count, a = new Uint8Array(n * 4), b = new Uint8Array(n * 4), [r, gr, bl] = lin(p); for (let i = 0; i < n; i++) { a.set([r, gr, bl, Math.round((p.rough ?? 0.5) * 255)], i * 4); b.set([255, Math.round((p.metal ?? 0) * 255), 0, 0], i * 4) }
   for (const k of Object.keys(o.attributes)) if (k !== 'position' && k !== 'normal') o.deleteAttribute(k); o.setAttribute('pc', new THREE.Uint8BufferAttribute(a, 4, true)); o.setAttribute('px', new THREE.Uint8BufferAttribute(b, 4, true)); return o
 }

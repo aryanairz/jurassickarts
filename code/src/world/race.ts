@@ -13,6 +13,7 @@ import { eyeMat } from './mats'
 import { stride, REX_RUN } from './gait'
 import { Grid } from './grid'
 import { Show } from './show'
+import { Games } from './games'
 const SMALL = ['rex-a', 'rex-n', 'rex-o', 'leaf'] // phones get half-size copies of the biggest pictures
 /** Far tree lines: [points, height scale, which picture]. The gap on the left is the open valley. */
 const WALLS: [number[][], number, number][] = [
@@ -23,13 +24,13 @@ const WALLS: [number[][], number, number][] = [
 const B64 = (s: string) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a }
 const V3 = THREE.Vector3, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, sm = (x: number, a: number, b: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 /** Where things stand along the road. The home page is one straight shot: the chase, the T. rex up close, the valley, the finish. The start line, the hairpin and the show karts belong to other pages. */
-const A0 = sAt(-2, 0), A1 = A0 + 6, FIN = 13, LINE = sAt(14, 66), BEND = sAt(29, 14)
-export const HERO = 0, CLOSE = 1, FAR = 2, FINISH = 3, GRID = 4, DRIFT = 5, SHOW = 6, LAST = 8
+const A0 = sAt(-2, 0), A1 = A0 + 6, FIN = 13, LINE = sAt(14, 66), BEND = sAt(29, 14), HOP = sAt(-4, 26.4), PARK = sAt(-41, 33.5)
+export const HERO = 0, CLOSE = 1, FAR = 2, FINISH = 3, GRID = 4, DRIFT = 5, SHOW = 6, GAMES = 9, LAST = 10
 const G = { rex: (REX_RUN.front + REX_RUN.back) / REX_RUN.duty }
 type Key = number[]
-// one number for each moment up to the hairpin; `late` is where things wait, out of sight, before they roll in to the finish
+// one number for each moment up to the hairpin; `late` is where things wait, under the camera, before the finish comes into view
 const K = {
-  k1: [A0, A1, A1 + 60, FIN + 5.6, 0, BEND], k2: [-30, -30, -30, FIN + 4.4, 0, A0 + 8], rex: [A0 - 6.6, A1 - 5.6, A1 + 50, FIN - 7.6, 0, BEND - 16.5], late: { k1: -6, k2: -7.5, rex: -9 },
+  k1: [A0, A1, A1 + 60, FIN + 5.6, 0, BEND], k2: [-30, -30, -30, FIN + 4.4, 0, A0 + 8], rex: [A0 - 6.6, A1 - 5.6, A1 + 50, FIN - 7.6, 0, BEND - 16.5], late: { k1: FIN + 4.1, k2: FIN + 2.9, rex: FIN - 7.6 },
   turn1: [0.10, 0.12, 0, 0.34, 0, -0.80], off1: [0.15, 0.35, 0.4, -1.35, 0, -0.5], steer1: [-0.25, -0.3, 0, 0.25, 0, 0.95], jaw: [0.26, 0.34, 0, 0.12, 0, 0.10], head: [-0.95, -0.85, 0, -0.35, 0, -0.15], runs: [1, 1, 1, 0, 0, 1],
 }
 type Cam = { s: number; off: number; h: number; ts: number; toff: number; th: number; fov: number; hf: number; focus: number; half: number; ex?: number; hz?: number; roll?: number; world?: [number[], number[]]; tall?: [number[], number[]] }
@@ -42,14 +43,18 @@ const CAMS: Cam[] = [
   { s: LINE + 5.7, off: 0.1, h: 2.0, ts: LINE - 3.2, toff: 0, th: 1.95, fov: 56, hf: 58, focus: 7.6, half: 13, hz: 0.0070, ex: 0.68 },
   { s: BEND + 3.5, off: -2.0, h: 0.52, ts: BEND - 0.5, toff: -0.45, th: 0.74, fov: 40, hf: 38, focus: 4.4, half: 12, ex: 0.78, hz: 0.0080, roll: 0.065 },
   { ...SHOT, s: A0 + 3.5, ts: A0 - 0.2, th: 0.94, hf: 43 }, { ...SHOT, s: A0 + 3.45, ts: A0 - 0.1, th: 0.74 }, { ...SHOT, s: A0 + 3.2, ts: A0, th: 0.60 },
+  { s: HOP + 9.8, off: 0.3, h: 1.35, ts: HOP, toff: 0, th: 3.15, fov: 45, hf: 47, focus: 9.8, half: 11, ex: 0.74, hz: 0.0070 },
+  { s: PARK + 10.2, off: 0.6, h: 1.7, ts: PARK, toff: 0, th: 1.95, fov: 42, hf: 50, focus: 9.5, half: 12, ex: 0.72, hz: 0.0070 },
 ]
 /** The open spots the jungle was first grown around. They stay as they were, so that every tree stays where it is; plants in the way of newer shots are taken out afterwards. */
 const FIRST: ([number, number, number, number, number] | null)[] = [[A0 + 5.2, 1.5, A0 - 2.2, -0.15, 3.4], [BEND + 3.5, -2.0, BEND - 0.5, -0.45, 4.6], [sAt(-4, 26.4) - 11.4, -0.3, sAt(-4, 26.4) - 1.5, 0.12, 3.4], [sAt(-41, 33.5) + 4.6, -2.5, sAt(-41, 33.5) - 0.9, 0.1, 3.4], null, [LINE + 12.6, 0.4, LINE, 0, 3.4], [LINE + 5.7, 0.1, LINE - 3.2, 0, 3.4]]
 const ease = (f: number) => f - Math.sin(f * Math.PI * 2) / (Math.PI * 2)
-const key = (k: Key, p: number, late?: number) => { const i = Math.floor(p), f = p - i; if (f < 1e-6 && !(i === FAR && late !== undefined)) return k[i]; if (late !== undefined && p >= 1.5) return p < 2 ? late : lerp(late, k[3], ease(f)); return lerp(k[i], k[i + 1], ease(f)) }
+/** Off the first screen the race moves almost evenly with the scroll. */
+const even = (f: number) => f - Math.sin(f * Math.PI * 2) / (Math.PI * 4)
+const key = (k: Key, p: number, late?: number) => { const i = Math.floor(p), f = p - i; if (f < 1e-6 && !(i === FAR && late !== undefined)) return k[i]; if (late !== undefined && p >= 1.5) return p < 2 ? late : lerp(late, k[3], ease(f)); return lerp(k[i], k[i + 1], i === HERO ? even(f) : ease(f)) }
 export type Look = { p: number; t: number; creep: number; az: number; el: number; aspect: number; shiftX: number; shiftY: number; vel: number; bar?: number; dt?: number; racers?: number[]; lamps?: number; sign?: string; snap?: boolean; spin?: number; back?: number }
 export class Race {
-  eng: Engine; tex = {} as Record<string, THREE.Texture>; data: Record<string, any> = {}; rex!: Dino; raptors: Dino[] = []; longs: Dino[] = []; karts: { k: Kart; r: Rider }[] = []; jungle!: Jungle; refl = new THREE.Layers(); smoke!: Smoke; mist!: Smoke; splash!: THREE.InstancedMesh; motes!: THREE.Points; pivot = new V3(); grid!: Grid; show!: Show; private kits!: KartKit; private RT!: { a: THREE.Texture; n: THREE.Texture; o: THREE.Texture }; private tmp = new V3()
+  eng: Engine; tex = {} as Record<string, THREE.Texture>; data: Record<string, any> = {}; rex!: Dino; raptors: Dino[] = []; longs: Dino[] = []; karts: { k: Kart; r: Rider }[] = []; jungle!: Jungle; refl = new THREE.Layers(); smoke!: Smoke; mist!: Smoke; splash!: THREE.InstancedMesh; motes!: THREE.Points; pivot = new V3(); grid!: Grid; show!: Show; games!: Games; private kits!: KartKit; private RT!: { a: THREE.Texture; n: THREE.Texture; o: THREE.Texture }; private tmp = new V3()
   constructor(public weak: boolean, canvas?: HTMLCanvasElement) { this.eng = new Engine(weak, canvas); this.refl.set(REFLECT) }
   async load(tick: (done: number, all: number) => void) {
     const T: [string, boolean, boolean][] = [['wall', true, false], ['noise', false, true], ['dapple', false, true], ['leaf', true, false], ['leaf-n', false, false], ['litter-a', true, true], ['litter-n', false, true], ['road-a', true, true], ['road-n', false, true], ['bark-a', true, true], ['bark-n', false, true], ['rock-a', true, true], ['rock-n', false, true], ...['rex', 'raptor', 'long', 'rider'].flatMap(n => [[n + '-a', true, false], [n + '-n', false, false], [n + '-o', false, false]] as [string, boolean, boolean][])]
@@ -67,14 +72,14 @@ export class Race {
     const swing = (a: THREE.Vector3, b: THREE.Vector3, lim: number, r: number) => { const dx = a.x - b.x, dz = a.z - b.z; for (const k of [-1, -0.5, 0.5, 1]) { const q = k * lim, s_ = Math.sin(q), c_ = Math.cos(q); CLEAR.push([b.x + dx * c_ + dz * s_, b.z + dz * c_ - dx * s_, r]) } }
     FIRST.forEach(c => (c ? swing(at(c[0], c[1]).p, at(c[2], c[3]).p, 0.6, 1.9) : swing(new V3(...V), new V3(...VT), 0.2, 5.5)))
     s.add(makeGround(X, this.weak)); yield 'ground'; s.add(makeWalls(t.wall, WALLS, this.weak)); this.jungle = new Jungle(this.data.flora as Flora, X, this.weak); this.jungle.grow(this.weak ? 0.55 : 1)
-    const grown = CLEAR.length; for (const c of CAMS) if (!c.world) { const a = at(c.s, c.off).p, b = at(c.ts, c.toff).p; swing(a, b, c.s < 30 ? 0.35 : 0.5, 1.7) } for (let x = -58; x <= 0; x += 4) CLEAR.push([x, 1.2, 4.2]); CLEAR.push([-42, 4, 7], [-50, 4, 7], [at(FIN).p.x, at(FIN).p.z, 6]); this.jungle.thin(CLEAR.slice(grown)); yield 'plants'; s.add(this.jungle.build()); yield 'jungle'
+    const grown = CLEAR.length; for (const c of CAMS) if (!c.world) { const a = at(c.s, c.off).p, b = at(c.ts, c.toff).p; swing(a, b, c.s < 30 ? 0.35 : 0.5, 1.7) } for (let x = -58; x <= 0; x += 4) CLEAR.push([x, 1.2, 4.2]); CLEAR.push([-42, 4, 7], [-50, 4, 7], [at(FIN).p.x, at(FIN).p.z, 6], [at(HOP).p.x, at(HOP).p.z, 5.4], [at(HOP - 5.5, 6).p.x, at(HOP - 5.5, 6).p.z, 3.6], [at(PARK - 4, 7.4).p.x, at(PARK - 4, 7.4).p.z, 3.8], [at(PARK).p.x, at(PARK).p.z, 7.2], [at(PARK + 5).p.x, at(PARK + 5).p.z, 5.4]); this.jungle.thin(CLEAR.slice(grown)); yield 'plants'; s.add(this.jungle.build()); yield 'jungle'
     const reflect = (o: THREE.Object3D) => o.traverse(q => q.layers.enable(REFLECT))
     this.rex = new Dino(this.data.rex as DinoPack, this.beast('rex')); s.add(this.rex.root); reflect(this.rex.root); yield 'rex'
     const rm = this.beast('raptor'); for (let i = 0; i < 3; i++) { const d = new Dino(this.data.raptor as DinoPack, rm); d.root.scale.setScalar([1.12, 1, 1.05][i]); this.raptors.push(d); s.add(d.root); reflect(d.root) } yield 'raptors'
     const lm = this.beast('long'); [[-93, 10, 0.55, 1.05], [-110, -14, 0.9, 1.2], [-121, 20, 0.2, 0.92]].forEach(([x, z, r, k]) => { const d = new Dino(this.data.long as DinoPack, lm); d.root.position.set(x, ground(x, z) - 0.1, z); d.root.rotation.y = r; d.root.scale.setScalar(k); this.longs.push(d); s.add(d.root) }); yield 'long'
     const kit = (this.kits = new KartKit(this.data[this.weak ? 'kart-lo' : 'kart'] as KartPack)), RT = (this.RT = { a: t['rider-a'], n: t['rider-n'], o: t['rider-o'] })
     for (const [no, seat, top, hat, spike, size] of [[0, 0x15161a, 0xb5401c, 0xf2efe6, 0xf07a18, 1], [1, 0x0b3a8c, 0x2c6b57, 0xf0a51e, 0x1d6b4f, 0.94], [2, 0x15161a, 0x39547e, 0xc23a1f, 0xf4e9d0, 0.97]]) { const k = new Kart(kit, no, seat), r = new Rider(this.data.rider as DinoPack, RT, k.hub, k.ax, top, hat, spike); k.lean.add(r.root); k.root.scale.setScalar(size); s.add(k.root); reflect(k.root); this.karts.push({ k, r }) } yield 'karts'
-    this.show = new Show(kit, A0, s, this.weak); yield 'show'
+    this.show = new Show(kit, A0, s, this.weak); yield 'show'; this.games = new Games(HOP, PARK, s, this.raptors); yield 'games'
     this.props(); s.add(this.water()); this.smoke = new Smoke(this.weak ? 70 : 120); s.add(this.smoke.mesh); this.mist = new Smoke(26); s.add(this.mist.mesh); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 6 + 44 * Math.sqrt(i / 26); this.mist.set(i, new V3(VALLEY.x + 8 + Math.cos(a) * r, -1.2 + (i % 5) * 0.7, VALLEY.z + 4 + Math.sin(a) * r * 0.8), 15 + (i % 7) * 2.4, 0.075, 0) } this.mist.done()
     const L = (k: number, off: number, h: number) => { const p = at(k, off).p; p.y = h; return p }, q = this.weak ? 0.5 : 1; s.add(makeLeaves(t.leaf, [{ p: L(A0 - 1, 0, 1.8), n: 70 * q, r: [7, 1.8, 3.4], green: 0 }, { p: L(BEND, 0, 1.2), n: 40 * q, r: [5, 1.2, 5], green: 0 }, { p: L(sAt(-4, 26.4) - 6, 0, 1.5), n: 60 * q, r: [8, 1.5, 3.2], green: 0 }, { p: L(sAt(-41, 33.5), 0, 1.2), n: 40 * q, r: [6, 1.2, 4], green: 0 }, { p: L(LINE + 3, 0, 2.4), n: 34 * q, r: [7, 2.4, 4], green: 0 }, { p: L(FIN + 5, 0, 2.4), n: 34 * q, r: [7, 2.4, 4], green: 0 }], this.weak))
     this.motes = makeMotes(this.weak ? 220 : 520); s.add(this.motes); this.splash = makeSplash(this.weak ? 140 : 340, 0.34); s.add(this.splash); yield 'props'
@@ -92,9 +97,10 @@ export class Race {
   }
   /** Moves every animal, kart and the camera to one instant of the race. */
   pose(o: Look) {
-    const p = clamp(o.p, 0, LAST), { t, creep } = o, tmp = this.tmp, onGrid = Math.abs(p - GRID) < 0.5, onShow = p > SHOW - 0.5; this.grid.show(onGrid); const up = sm(p, 1.03, 1.28); for (const f of this.finish) { f.visible = up > 0 && p < 3.5; f.position.y = 6.5 * (up - 1) }
-    if (onGrid || onShow) { this.mist.mesh.visible = this.splash.visible = false; for (const l of this.longs) l.root.visible = false }
+    const p = clamp(o.p, 0, LAST), { t, creep } = o, tmp = this.tmp, onGrid = Math.abs(p - GRID) < 0.5, onGames = p > GAMES - 0.5, onShow = p > SHOW - 0.5 && !onGames; this.grid.show(onGrid); if (!onGames) this.games.hide(); const up = sm(p, 1.03, 1.28); for (const f of this.finish) { f.visible = up > 0 && p < 3.5; f.position.y = 6.5 * (up - 1) }
+    if (onGrid || onShow || onGames) { this.mist.mesh.visible = this.splash.visible = false; for (const l of this.longs) l.root.visible = false }
     if (onGrid) { this.show.hide(); for (const r of this.raptors) r.root.visible = false; this.grid.write(o.sign || 'START'); this.grid.pose({ t, dt: o.dt ?? 1, racers: o.racers ?? [2, 2], go: -1, lamps: o.lamps ?? 0, snap: !!o.snap }, this.rex, this.smoke); this.view(o, GRID); return }
+    if (onGames) { this.show.hide(); for (const k of this.karts) k.k.root.visible = false; for (let i = 0; i < this.smoke.n; i++) this.smoke.set(i, tmp.set(0, -5, 0), 0.01, 0); this.smoke.done(); this.games.pose({ q: p - GAMES, t }, this.rex); this.view(o, Math.round(p)); return }
     if (onShow) { for (const k of this.karts) k.k.root.visible = false; this.show.pose({ q: p - SHOW, t, spin: o.spin ?? 0, creep }, this.rex, this.raptors, this.smoke); this.view(o, p); return }
     this.show.hide(); for (const r of this.raptors) r.root.visible = false
     const go = (k: Key, late?: number) => key(k, p, late), mid = p < 2 ? Math.sin(Math.PI * (p % 1)) ** 2 : 0, run = go(K.runs), cr = creep * run
@@ -106,6 +112,7 @@ export class Race {
     // the T. rex: its feet land where the ground is, because the stride is driven by distance
     const sr = go(K.rex, K.late.rex) + cr * 0.96, stand = 1 - run, ph = (sr - (A0 - 6.6)) / G.rex + 0.90; this.s1 = s1; this.sr = sr; put(this.rex.root, sr, lerp(0.05, 0.9, stand), 0.04 * Math.sin(sr * 0.2)); if (sr > 0) this.rex.root.position.y = 0
     stride(this.rex, REX_RUN, stand > 0.99 ? 0.12 : ph, { jaw: go(K.jaw) + 0.04 * Math.sin(t * 0.6), head: go(K.head), look: 0.10 * Math.sin(t * 0.3) - 0.16 * stand, turn: -0.12 * stand, idle: t, amp: lerp(0.16, 1, run) })
+    if (p >= 1.5 && p < 2.06) { for (const k of this.karts) k.k.root.visible = false; this.rex.root.visible = false }
     const open = p > 0.8 && p < 3.5; for (const [j, d] of this.longs.entries()) { d.root.visible = open; if (open) this.graze(d, t * 0.5 + j * 9, j) }
     this.mist.mesh.visible = open; this.dust(p, s1, t, run); this.view(o, p)
   }
@@ -120,7 +127,7 @@ export class Race {
     const wet = p > 0.4 && p < 1.3; this.splash.visible = wet; if (wet) { rx.bone.toeL.getWorldPosition(v); const L = v.clone(); rx.bone.toeR.getWorldPosition(v); const f = L.y < v.y ? L : v; this.splash.position.set(f.x, 0, f.z); this.splash.scale.setScalar(1 + 0.02 * Math.sin(t * 0.3)) }
   }
   private view(o: Look, p: number) {
-    const i = Math.min(LAST, Math.floor(p)), f = p - i, cam = this.eng.cam, A = CAMS[i], B = CAMS[Math.min(LAST, i + 1)], e = i === CLOSE || i === FAR ? sm(f, 0, 1) : ease(f), pos = new V3(), tar = new V3(), W = (c: Cam, a: V3_, b: V3_) => { if (c.world) { const w = o.aspect < 0.9 ? c.tall! : c.world; a.set(...(w[0] as [number, number, number])); b.set(...(w[1] as [number, number, number])) } else { at(c.s + o.creep * 0.35, c.off, a); a.y = c.h; at(c.ts + o.creep * 0.5, c.toff, b); b.y = c.th } }
+    const i = Math.min(LAST, Math.floor(p)), f = p - i, cam = this.eng.cam, A = CAMS[i], B = CAMS[Math.min(LAST, i + 1)], e = i === CLOSE || i === FAR ? sm(f, 0, 1) : i === HERO ? even(f) : ease(f), pos = new V3(), tar = new V3(), W = (c: Cam, a: V3_, b: V3_) => { if (c.world) { const w = o.aspect < 0.9 ? c.tall! : c.world; a.set(...(w[0] as [number, number, number])); b.set(...(w[1] as [number, number, number])) } else { at(c.s + o.creep * 0.35, c.off, a); a.y = c.h; at(c.ts + o.creep * 0.5, c.toff, b); b.y = c.th } }
     W(A, pos, tar)
     if (f > 1e-5) { // one unbroken move: slide to the next spot while turning to what is there
       const b = new V3(), bt = new V3(); W(B, b, bt); const da = tar.clone().sub(pos), db = bt.clone().sub(b), ra = da.length(), rb = db.length(), up = i === CLOSE ? sm(f, 0.08, 0.80) : i === FAR ? sm(f, 0.10, 0.92) : e, h = lerp(pos.y, b.y, up); pos.lerp(b, e); pos.y = h; if (i === CLOSE) pos.z = lerp(pos.z, 0.6, Math.sin(Math.PI * f) * 0.8)
@@ -130,7 +137,7 @@ export class Race {
     cam.position.copy(pos); cam.lookAt(tar); cam.rotateZ(lerp(A.roll ?? 0, B.roll ?? 0, e)); U.uHz.value.x = lerp(A.hz ?? 0.008, B.hz ?? 0.008, e); const fv = lerp(A.fov, B.fov, e), hf = lerp(A.hf, B.hf, e), D = Math.PI / 180; cam.fov = Math.max(fv, 2 * Math.atan(Math.tan(hf * D / 2) / o.aspect) / D); cam.aspect = o.aspect
     const { w, h } = this.eng; if (o.shiftX || o.shiftY) cam.setViewOffset(w, h, Math.round(-o.shiftX * w), Math.round(-o.shiftY * h), w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); (this.motes.material as THREE.ShaderMaterial).uniforms.uSz.value = h
     const look = tar.clone().sub(pos).normalize(); for (const q of [this.rex.root, ...this.raptors.map(r => r.root), ...this.karts.map(k => k.k.root), ...this.show.karts.map(k => k.root)]) if (q.visible) { const d = q.position.clone().sub(pos), l = d.length(); if (l > 62 || (l > 14 && d.dot(look) < -2)) q.visible = false }
-    this.focus = lerp(A.focus, B.focus, e); this.expo = lerp(A.ex ?? 0.62, B.ex ?? 0.62, e); const aimAt = p > 1.6 && p < 2.6 ? at(p < 2 ? 22 : FIN).p : p > SHOW - 0.5 ? at(A0 - 1).p : tar.clone().lerp(this.karts[0].k.root.position, p > 1 && p <= 1.6 ? 0 : 0.35); this.eng.aim(aimAt, n.half)
+    this.focus = lerp(A.focus, B.focus, e); this.expo = lerp(A.ex ?? 0.62, B.ex ?? 0.62, e); const aimAt = p > 1.6 && p < 2.6 ? at(p < 2 ? 22 : FIN).p : p > GAMES - 0.5 ? at(p < LAST ? HOP : PARK).p : p > SHOW - 0.5 ? at(A0 - 1).p : tar.clone().lerp(this.karts[0].k.root.position, p > 1 && p <= 1.6 ? 0 : 0.35); this.eng.aim(aimAt, n.half)
   }
   private finish: THREE.Object3D[] = []; s1 = 0; sr = 0
   /** Loads the lighter karts for the back of the grid the first time someone opens the booking page. */

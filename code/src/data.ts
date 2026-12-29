@@ -7,6 +7,8 @@ export const PRICES = [{ min: 5, usd: 15 }, { min: 10, usd: 20 }, { min: 15, usd
 export const INFO: [string, string][] = [
   ['Arrival', 'Get to the track 15 minutes before your race.'],
   ['Karts', 'Toddler, kid and adult sizes. Kid and adult karts are the same price. Ask at the track about toddler karts.'],
+  ['Upgrades', 'In Mercedes, add the T. Rex kart or a cool helmet for $5 each.'],
+  ['All-day pass', 'In Mercedes: $35 Monday to Thursday, $45 Friday to Sunday.'],
   ['Rules', 'Wear a helmet. No bumping. The karts have no brake, so turn the steering wheel to stop.'],
 ]
 /** Party packages, as listed on the track's own booking page, December 2026. */
@@ -18,9 +20,29 @@ export const PARTY: [string, string][] = [
   ['Food', 'Not included, but you can add it. In Mercedes you can bring your own for a $50 charge.'],
   ['Games', 'Laser tag, virtual reality, arcade, shooting gallery, bungee trampoline and flash pads. Options depend on the location.'],
 ]
+type Game = { name: string; text?: string; prices?: [string, string][] }
+const KARTS: Game = { name: 'Drift karts', prices: PRICES.map(p => [`${p.min} minutes`, `$${p.usd}`]) }
+/** What each location has besides karts, in the same order as PLACES. From the posters on the business's own site, December 2026. */
+export const GAMES: { text: string; short: string; list: Game[] }[] = [
+  { text: 'Bungee trampoline from $15. Virtual reality for $20 per game. Arcade and claw machines.', short: 'Karts, bungee trampoline, virtual reality, arcade and claw machines.', list: [
+    { name: 'Bungee trampoline', prices: [['3 minutes', '$15'], ['5 minutes', '$18'], ['7 minutes', '$23']] },
+    { name: 'Hero Zone VR', text: 'Virtual reality games.', prices: [['1 game', '$20']] },
+    { name: 'Arcade and claw machines' },
+    KARTS,
+    { name: 'Doc Popcorn', prices: [['Caramel', '$10.50'], ['Better Butter', '$8.50']] },
+    { name: "Dippin' Dots", prices: [['Small', '$7'], ['Medium', '$8.50'], ['Large', '$10']] },
+    { name: 'Jurassic Train', text: 'Coming soon to La Plaza Mall.' },
+  ] },
+  { text: 'Adventure Zone playground from $15. All-day pass from $35.', short: 'Karts, Adventure Zone playground and all-day passes.', list: [
+    { name: 'Adventure Zone', text: 'Indoor playground.', prices: [['30 minutes', '$15'], ['60 minutes', '$25'], ['90 minutes', '$30']] },
+    { name: 'All-day pass', text: 'For karts or the Adventure Zone.', prices: [['Monday to Thursday', '$35'], ['Friday to Sunday', '$45']] },
+    KARTS,
+    { name: 'Upgrades', text: 'Add to any race.', prices: [['T. Rex kart', '+$5'], ['Cool helmet', '+$5']] },
+  ] },
+]
 /** The karts, from the track's own poster. */
-export const RIDES = [
-  { name: 'T. Rex', text: 'The drift kart for adults.', max: 300 },
+export const RIDES: { name: string; text: string; max: number; extra?: string }[] = [
+  { name: 'T. Rex', text: 'The drift kart for adults.', max: 300, extra: '$5 upgrade in Mercedes' },
   { name: 'Velociraptor', text: 'A drift kart for all riders. Take it easy or go fast.', max: 150 },
   { name: 'Triceratops', text: 'A kart shaped like a Triceratops, for all riders.', max: 150 },
 ]
